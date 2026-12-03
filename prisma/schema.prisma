@@ -1,0 +1,429 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String          @id @default(cuid())
+  phone        String?         @unique
+  fullName     String
+  passwordHash String?
+  telegramId   String?         @unique
+  isAdmin      Boolean         @default(false)
+  nudge1At     DateTime?
+  nudge2At     DateTime?
+  lastSeenAt   DateTime?
+  visitCount   Int             @default(0)
+  createdAt    DateTime        @default(now())
+  weddings     Wedding[]
+  memberships  WeddingMember[]
+  tasks        Task[]          @relation("assignee")
+}
+
+enum Side {
+  KUYOV
+  KELIN
+}
+
+enum MemberRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum Visibility {
+  PRIVATE
+  SIDE
+  SHARED
+}
+
+enum ShareLevel {
+  HIDDEN
+  SUMMARY
+  FULL
+}
+
+model WeddingMember {
+  id        String     @id @default(cuid())
+  weddingId String
+  wedding   Wedding    @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  side      Side
+  role      MemberRole @default(MEMBER)
+  relation  String?
+  isCouple  Boolean    @default(false)
+  createdAt DateTime   @default(now())
+
+  @@unique([weddingId, userId])
+  @@index([userId])
+}
+
+model WeddingInvite {
+  id          String     @id
+  weddingId   String
+  wedding     Wedding    @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  side        Side
+  role        MemberRole @default(MEMBER)
+  relation    String?
+  isCouple    Boolean    @default(false)
+  createdById String
+  uses        Int        @default(0)
+  maxUses     Int        @default(1)
+  expiresAt   DateTime
+  createdAt   DateTime   @default(now())
+
+  @@index([weddingId])
+}
+
+enum TaskStatus {
+  TODO
+  DONE
+}
+
+model Task {
+  id          String     @id @default(cuid())
+  weddingId   String
+  wedding     Wedding    @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  title       String
+  note        String?
+  dueDate     DateTime?  @db.Date
+  dueTime     String?
+  side        Payer      @default(UMUMIY)
+  visibility  Visibility @default(SIDE)
+  status      TaskStatus @default(TODO)
+  assigneeId  String?
+  assignee    User?      @relation("assignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+  createdById String
+  doneAt      DateTime?
+  createdAt   DateTime   @default(now())
+
+  @@index([weddingId])
+}
+
+model Vendor {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  name        String
+  category    String
+  region      String
+  district    String?
+  address     String?
+  lat         Float?
+  lng         Float?
+  phone       String?
+  telegram    String?
+  instagram   String?
+  description String           @default("")
+  priceFrom   BigInt           @default(0)
+  priceUnit   String           @default("FIXED")
+  capacityMin Int?
+  capacityMax Int?
+  rating      Float            @default(0)
+  reviews     Int              @default(0)
+  coverImage  String?
+  images      String[]         @default([])
+  tags        String[]         @default([])
+  isActive    Boolean          @default(true)
+  isVerified  Boolean          @default(false)
+  isDemo      Boolean          @default(false)
+  status      String           @default("APPROVED") // PENDING | APPROVED | REJECTED
+  ownerTelegramId String?
+  leads       VendorLead[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  packages    VendorPackage[]
+  busyDates   VendorBusyDate[]
+  expenses    ExpenseItem[]
+
+  @@index([category, region])
+}
+
+model VendorPackage {
+  id          String  @id @default(cuid())
+  vendorId    String
+  vendor      Vendor  @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  name        String
+  description String?
+  price       BigInt
+  unit        String  @default("FIXED")
+  order       Int     @default(0)
+
+  @@index([vendorId])
+}
+
+model VendorBusyDate {
+  vendorId String
+  vendor   Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  date     DateTime @db.Date
+
+  @@id([vendorId, date])
+}
+
+/// One-time login request confirmed through the Telegram bot.
+model LoginToken {
+  id         String   @id
+  status     String   @default("PENDING") // PENDING | CONFIRMED | USED
+  telegramId String?
+  userId     String?
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+}
+
+model Wedding {
+  id              String          @id @default(cuid())
+  ownerId         String
+  owner           User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  slug            String          @unique
+  groomName       String
+  brideName       String
+  weddingDate     DateTime?       @db.Date
+  budget          BigInt          @default(0)
+  budgetKuyov     BigInt          @default(0)
+  budgetKelin     BigInt          @default(0)
+  guestCount      Int             @default(200)
+  stage           String          @default("toy")
+  region          String?
+  district        String?
+  journeyDone     String[]        @default([])
+  shareExpKuyov   ShareLevel      @default(HIDDEN)
+  shareExpKelin   ShareLevel      @default(HIDDEN)
+  shareTasksKuyov Boolean         @default(false)
+  shareTasksKelin Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  events          WeddingEvent[]
+  expenses        ExpenseItem[]
+  invitation      Invitation?
+  gifts           Gift[]
+  rsvps           Rsvp[]
+  members         WeddingMember[]
+  invites         WeddingInvite[]
+  tasks           Task[]
+  guests          Guest[]
+
+  @@index([ownerId])
+}
+
+model WeddingEvent {
+  id        String    @id @default(cuid())
+  weddingId String
+  wedding   Wedding   @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  kind      String
+  title     String
+  date      DateTime? @db.Date
+  time      String?
+  placeName String?
+  address   String?
+  lat       Float?
+  lng       Float?
+  mapUrl    String?
+  order     Int       @default(0)
+
+  @@index([weddingId])
+}
+
+enum ExpenseUnit {
+  FIXED
+  PER_PERSON
+}
+
+enum Payer {
+  KUYOV
+  KELIN
+  UMUMIY
+}
+
+model ExpenseItem {
+  id          String      @id @default(cuid())
+  weddingId   String
+  wedding     Wedding     @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  stage       Int
+  title       String
+  unit        ExpenseUnit @default(FIXED)
+  planned     BigInt      @default(0)
+  actual      BigInt?
+  paid        BigInt      @default(0)
+  payer       Payer       @default(UMUMIY)
+  dueDate     DateTime?   @db.Date
+  note        String?
+  isDone      Boolean     @default(false)
+  order       Int         @default(0)
+  visibility  Visibility  @default(SIDE)
+  createdById String?
+  vendorId    String?
+  vendor      Vendor?     @relation(fields: [vendorId], references: [id], onDelete: SetNull)
+
+  @@index([weddingId])
+}
+
+model Invitation {
+  id             String   @id @default(cuid())
+  weddingId      String   @unique
+  wedding        Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  templateId     String   @default("naqsh")
+  fontId         String   @default("auto")
+  headline       String   @default("Nikoh to‘yimizga taklif etamiz")
+  message        String
+  hosts          String?
+  showRsvp       Boolean  @default(true)
+  showGifts      Boolean  @default(false)
+  photoUrl       String?
+  musicTrack     String?
+  viewsCount     Int      @default(0)
+  giftCardNumber String?
+  giftCardHolder String?
+  giftPayLink    String?
+  giftNote       String?
+  isPublished    Boolean  @default(false)
+  updatedAt      DateTime @updatedAt
+}
+
+model Gift {
+  id        String   @id @default(cuid())
+  weddingId String
+  wedding   Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  guestName String
+  amount    BigInt?
+  message   String?
+  createdAt DateTime @default(now())
+
+  @@index([weddingId])
+}
+
+model Rsvp {
+  id        String   @id @default(cuid())
+  weddingId String
+  wedding   Wedding  @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  guestName String
+  phone     String?
+  attending Boolean
+  people    Int      @default(1)
+  side      String?
+  message   String?
+  createdAt DateTime @default(now())
+
+  @@index([weddingId])
+}
+
+/// Invitation made on the landing page before login; claimed through the bot deep link.
+model GuestDraft {
+  id           String    @id @default(cuid())
+  code         String    @unique
+  kind         String    @default("invite") // invite | calc
+  groomName    String    @default("")
+  brideName    String    @default("")
+  weddingDate  DateTime? @db.Date
+  eventTime    String?
+  venueName    String?
+  venueAddress String?
+  region       String?
+  district     String?
+  guestCount   Int?
+  level        String?
+  templateId   String    @default("naqsh")
+  fontId       String    @default("auto")
+  headline     String?
+  message      String?
+  hosts        String?
+  photoUrl     String?
+  musicTrack   String?
+  claimedById  String?
+  weddingId    String?
+  /// sha256 of a one-time secret kept in the creating browser (cookie xz_dk): lets that browser sign in once the bot claims the draft
+  browserKey   String?
+  browserKeyAt DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+/// One-time short-lived login link handed out by the bot.
+model MagicLink {
+  id        String    @id
+  userId    String
+  next      String    @default("/kabinet")
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+}
+
+/// Invited guest with a personal link (/t/slug?g=code).
+model Guest {
+  id        String    @id @default(cuid())
+  weddingId String
+  wedding   Wedding   @relation(fields: [weddingId], references: [id], onDelete: Cascade)
+  name      String
+  code      String    @unique
+  phone     String?
+  side      String?
+  sentAt    DateTime?
+  openedAt  DateTime?
+  views     Int       @default(0)
+  rsvpId    String?
+  createdAt DateTime  @default(now())
+
+  @@index([weddingId])
+}
+
+/// "Narxini so‘rash" request sent to a vendor.
+model VendorLead {
+  id         String   @id @default(cuid())
+  vendorId   String
+  vendor     Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  userId     String?
+  weddingId  String?
+  name       String
+  phone      String?
+  date       DateTime? @db.Date
+  region     String?
+  guestCount Int?
+  note       String?
+  delivered  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([vendorId])
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  name      String
+  userId    String?
+  weddingId String?
+  draftId   String?
+  meta      Json?
+  createdAt DateTime @default(now())
+
+  @@index([name, createdAt])
+}
+
+/// Multi-step bot conversation state (vendor sign-up).
+model BotSession {
+  telegramId String   @id
+  flow       String
+  step       Int      @default(0)
+  data       Json     @default("{}")
+  updatedAt  DateTime @updatedAt
+}
+
+/// Admin panel account (separate from site users). Login page lives at the secret /boshqaruv/<ADMIN_PATH>.
+model AdminAccount {
+  id           String    @id @default(cuid())
+  login        String    @unique
+  passwordHash String
+  telegramId   String?   @unique
+  linkToken    String?   @unique
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+}
+
+/// Small key/value settings editable from the admin panel (e.g. Telegram channel for approved vendors).
+model Setting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}

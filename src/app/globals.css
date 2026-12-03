@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme {
+  --color-paper: #fbf8f3;
+  --color-surface: #ffffff;
+  --color-ink: #1d1a16;
+  --color-ink-2: #3d3730;
+  --color-muted: #756c61;
+  --color-faint: #a69d91;
+  --color-line: #ebe4d8;
+  --color-line-2: #f3eee6;
+
+  --color-brand: #17463e;
+  --color-brand-700: #10342e;
+  --color-brand-600: #1d564c;
+  --color-brand-100: #dbe9e4;
+  --color-brand-50: #eef5f2;
+
+  --color-gold: #b89352;
+  --color-gold-600: #9a7032;
+  --color-gold-100: #f3e9d6;
+  --color-gold-50: #faf4e8;
+
+  --color-rose: #b5484f;
+  --color-rose-50: #fbeeee;
+  --color-ok: #2f7d55;
+  --color-ok-50: #eaf5ee;
+
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
+  --font-script: var(--font-vibes), cursive;
+  --font-deco: var(--font-marcellus), ui-serif, serif;
+
+  --shadow-soft: 0 1px 2px rgb(29 26 22 / 0.04), 0 4px 16px -4px rgb(29 26 22 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(29 26 22 / 0.04), 0 18px 40px -12px rgb(29 26 22 / 0.18);
+  --shadow-ring: 0 0 0 4px rgb(23 70 62 / 0.12);
+
+  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection { background: var(--color-gold-100); color: var(--color-ink); }
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"] { -moz-appearance: textfield; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+}
+
+@utility container-page {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 16px;
+  @media (width >= 640px) { padding-inline: 24px; }
+  @media (width >= 1024px) { padding-inline: 32px; }
+}
+
+@utility tnum { font-variant-numeric: tabular-nums; }
+
+@utility bg-grain {
+  background-image: radial-gradient(rgb(29 26 22 / 0.035) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.leaflet-container { font-family: var(--font-sans); border-radius: inherit; }
+.leaflet-control-attribution { font-size: 9px !important; }
+
+/* Phones: bump small text a notch for readability (unlayered → overrides Tailwind utilities). */
+@media (max-width: 639px) {
+  [class~="text-[10.5px]"], [class~="text-[11px]"], [class~="text-[11.5px]"] { font-size: 12.5px; }
+  [class~="text-[12px]"], [class~="text-[12.5px]"] { font-size: 13.5px; }
+  [class~="text-[13px]"], [class~="text-[13.5px]"] { font-size: 14.5px; }
+  [class~="text-[14px]"], [class~="text-[14.5px]"] { font-size: 15.5px; }
+}

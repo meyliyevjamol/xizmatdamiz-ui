@@ -1,0 +1,9 @@
+node_modules
+.next
+.next-shots
+.env
+.env.*
+src/generated
+tsconfig.tsbuildinfo
+.git
+.github

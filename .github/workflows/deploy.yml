@@ -1,0 +1,62 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# one deploy at a time (shared server with xizmatdamiz-backend)
+concurrency:
+  group: xizmatdamiz-deploy
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npx prisma generate
+      - run: npx next typegen
+      - run: npx tsc --noEmit
+      - run: npx eslint src
+
+  deploy:
+    needs: check
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: SSH key
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+
+      - name: Upload source
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          tar -c --exclude=.git --exclude=.github --exclude=node_modules --exclude=.next . |
+            ssh -o BatchMode=yes "root@$HOST" 'set -e; D=/srv/apps/xizmatdamiz24; rm -rf $D/ui.new; mkdir -p $D/ui.new; tar -x --no-same-owner -C $D/ui.new; rm -rf $D/ui.old; [ -d $D/ui ] && mv $D/ui $D/ui.old; mv $D/ui.new $D/ui'
+
+      - name: Build & restart
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+        run: |
+          ssh -o BatchMode=yes "root@$HOST" 'set -e; cd /srv/apps/xizmatdamiz24; docker compose build -q xizmatdamiz24; docker compose up -d xizmatdamiz24'
+
+      - name: Health check
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' https://xizmatdamiz24.uz/ || true)
+            [ "$code" = "200" ] && echo "site is up" && exit 0
+            sleep 5
+          done
+          echo "site did not come back (last code: $code)"; exit 1
