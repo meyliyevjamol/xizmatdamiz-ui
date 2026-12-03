@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { createWedding, type FormState } from "@/app/actions/wedding";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
@@ -27,7 +27,7 @@ export function CreateWeddingForm() {
       </div>
 
       <div>
-        <div className="mb-1.5 text-[13px] font-semibold text-ink-2">Siz kimsiz?</div>
+        <div className="mb-1.5 text-[13px] font-medium text-ink-2">Siz kimsiz?</div>
         <input type="hidden" name="who" value={who} />
         <div className="grid grid-cols-2 gap-1.5">
           {WHO_OPTIONS.map((w) => (
@@ -36,12 +36,12 @@ export function CreateWeddingForm() {
               type="button"
               onClick={() => setWho(w.id)}
               className={cn(
-                "flex items-center gap-2 rounded-xl border px-2.5 py-2 text-left text-[12.5px] font-semibold transition",
+                "flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-left text-[13px] font-medium transition-colors",
                 who === w.id
                   ? w.side === "KELIN"
-                    ? "border-rose/40 bg-rose-50 text-rose"
-                    : "border-brand/40 bg-brand-50 text-brand"
-                  : "border-line text-ink-2 hover:border-faint/60",
+                    ? "border-rose bg-rose-50 text-rose"
+                    : "border-brand bg-brand-50 text-brand"
+                  : "border-line text-ink-2 hover:border-faint",
               )}
             >
               <span className={cn("size-2 shrink-0 rounded-full", w.side === "KELIN" ? "bg-rose" : "bg-brand")} />
@@ -49,8 +49,8 @@ export function CreateWeddingForm() {
             </button>
           ))}
         </div>
-        <p className="mt-1.5 text-[12px] text-muted">
-          Siz <b>{side === "KELIN" ? "kelin" : "kuyov"} tomoni</b>ga qo‘shilasiz. Ikkinchi tomonni keyin “Oila” bo‘limidan taklif qilasiz.
+        <p className="mt-1.5 text-[13px] leading-snug text-muted">
+          Siz <span className="font-semibold text-ink-2">{side === "KELIN" ? "kelin" : "kuyov"} tomoni</span>ga qo‘shilasiz. Ikkinchi tomonni keyin “Oila” bo‘limidan taklif qilasiz.
         </p>
       </div>
 
@@ -74,7 +74,7 @@ export function CreateWeddingForm() {
       </div>
       {state?.error && <p className="text-[13px] font-medium text-rose">{state.error}</p>}
       <Button type="submit" disabled={pending} className="mt-1 w-full">
-        {pending ? <Loader2 className="animate-spin" /> : <Sparkles />}
+        {pending && <Loader2 className="animate-spin" />}
         To‘yni yaratish
       </Button>
     </form>

@@ -1,44 +1,81 @@
 @import "tailwindcss";
 
+/*
+ * Design system
+ * ─────────────
+ * One sans family, neutral surfaces, one brand colour. Colour carries meaning (state, side, status),
+ * never decoration. Surfaces are flat: a hairline border separates, shadows are only for things that float.
+ *
+ *   paper    app background            ink      text
+ *   surface  cards, bars, inputs       ink-2    secondary text
+ *   line     borders                   muted    captions, hints
+ *   line-2   subtle fills, dividers    faint    placeholders, disabled
+ *
+ * Type: text-xs 12 · text-[13px] · text-sm 14 · text-[15px] · text-base 16 · text-lg 18 · text-xl 20 · 2xl 24 · 3xl 30 · 4xl 36 · 5xl 48
+ * Radius: controls rounded-xl · cards rounded-2xl · buttons, chips, badges rounded-full
+ *
+ * The home page is the one exception: it is dressed like wedding stationery (cream paper, kraft, clay)
+ * and sets its headlines in a display serif, in capitals (font-display). Everything else stays as above.
+ */
 @theme {
-  --color-paper: #fbf8f3;
+  --color-paper: #f6f7f6;
   --color-surface: #ffffff;
-  --color-ink: #1d1a16;
-  --color-ink-2: #3d3730;
-  --color-muted: #756c61;
-  --color-faint: #a69d91;
-  --color-line: #ebe4d8;
-  --color-line-2: #f3eee6;
+  --color-ink: #0d1110;
+  --color-ink-2: #39403d;
+  --color-muted: #69716e;
+  --color-faint: #9ba29f;
+  --color-line: #e2e5e3;
+  --color-line-2: #eff1f0;
 
-  --color-brand: #17463e;
-  --color-brand-700: #10342e;
-  --color-brand-600: #1d564c;
-  --color-brand-100: #dbe9e4;
-  --color-brand-50: #eef5f2;
+  --color-brand: #0b5d4b;
+  --color-brand-700: #084a3b;
+  --color-brand-600: #0e6b57;
+  --color-brand-100: #cfe8df;
+  --color-brand-50: #eaf5f1;
 
-  --color-gold: #b89352;
-  --color-gold-600: #9a7032;
-  --color-gold-100: #f3e9d6;
-  --color-gold-50: #faf4e8;
+  /* status */
+  --color-rose: #c93545;
+  --color-rose-50: #fdeef0;
+  --color-ok: #17845a;
+  --color-ok-50: #e9f6ef;
+  --color-warn: #a35f00;
+  --color-warn-50: #fff4dc;
+  --color-star: #f0a020;
 
-  --color-rose: #b5484f;
-  --color-rose-50: #fbeeee;
-  --color-ok: #2f7d55;
-  --color-ok-50: #eaf5ee;
+  /* home page */
+  --color-cream: #f7f2e9;
+  --color-kraft: #d9b88f;
+  --color-clay: #a4573a;
 
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-cormorant), ui-serif, Georgia, serif;
-  --font-script: var(--font-vibes), cursive;
-  --font-deco: var(--font-marcellus), ui-serif, serif;
+  --font-sans: var(--font-onest), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
 
-  --shadow-soft: 0 1px 2px rgb(29 26 22 / 0.04), 0 4px 16px -4px rgb(29 26 22 / 0.06);
-  --shadow-lift: 0 2px 4px rgb(29 26 22 / 0.04), 0 18px 40px -12px rgb(29 26 22 / 0.18);
-  --shadow-ring: 0 0 0 4px rgb(23 70 62 / 0.12);
+  --shadow-soft: 0 1px 2px rgb(13 17 16 / 0.05);
+  --shadow-lift: 0 2px 6px rgb(13 17 16 / 0.04), 0 16px 40px -12px rgb(13 17 16 / 0.2);
+  --shadow-ring: 0 0 0 3px rgb(11 93 75 / 0.16);
 
-  --animate-fade-up: fade-up 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  /* page content on navigation: no fill mode, so nothing lingers after it ends */
+  --animate-page-in: fade-in 0.35s ease-out;
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  /* the "scroll down" hint: a mark that runs down its line */
+  --animate-drip: drip 1.8s cubic-bezier(0.6, 0, 0.4, 1) infinite;
   @keyframes fade-up {
-    from { opacity: 0; transform: translateY(12px); }
+    from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(28px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes drip {
+    from { transform: translateY(-100%); }
+    to { transform: translateY(200%); }
   }
 }
 
@@ -48,18 +85,25 @@
     background: var(--color-paper);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-feature-settings: "ss01", "cv11";
+    -webkit-tap-highlight-color: transparent;
   }
-  ::selection { background: var(--color-gold-100); color: var(--color-ink); }
+  h1, h2, h3 { text-wrap: balance; }
+  ::selection { background: var(--color-brand-100); color: var(--color-ink); }
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; }
   :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  button, [role="button"], summary, select { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
 }
 
 @utility container-page {
   width: 100%;
-  max-width: 1200px;
+  max-width: 1160px;
   margin-inline: auto;
   padding-inline: 16px;
   @media (width >= 640px) { padding-inline: 24px; }
@@ -68,18 +112,66 @@
 
 @utility tnum { font-variant-numeric: tabular-nums; }
 
-@utility bg-grain {
-  background-image: radial-gradient(rgb(29 26 22 / 0.035) 1px, transparent 1px);
-  background-size: 18px 18px;
+/* horizontal scrollers without a visible scrollbar */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* range input in the brand colour */
+@utility range-brand {
+  accent-color: var(--color-brand);
+}
+
+/* ── motion ──
+   .reveal: fades and slides in once it scrolls into view (see <Reveal>); --reveal-delay staggers siblings.
+   .tilt:   follows the pointer in 3D (see <Tilt>); --rx/--ry are set from JS, .tilt-glare is the moving highlight.
+   The home page's 3D scene is separate: components/landing/story-scene.ts. */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.reveal[data-in="true"] { opacity: 1; transform: none; }
+
+/* .parallax-cols: neighbouring columns of a grid travel at different speeds while the grid crosses the screen
+   (--sp comes from <ScrollLinked>; `translate` leaves `transform` free for .reveal and .tilt). */
+.parallax-cols > * { translate: 0 calc((var(--sp, 0.5) - 0.5) * -44px); }
+.parallax-cols > :nth-child(even) { translate: 0 calc((var(--sp, 0.5) - 0.5) * 44px); }
+
+/* fine paper grain over a flat colour (the home page's story) */
+.paper-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35 0 0 0 0 0.25 0 0 0 0 0.15 0 0 0 0.5 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.16;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.tilt-scene { perspective: 1000px; }
+.tilt {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--ts, 1));
+  transform-style: preserve-3d;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1), box-shadow 0.3s ease;
+  will-change: transform;
+}
+.tilt[data-active="true"] { transition: transform 0.08s linear, box-shadow 0.3s ease; }
+.tilt-glare {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(60% 50% at var(--gx, 50%) var(--gy, 0%), rgb(255 255 255 / 0.5), transparent 70%);
+  mix-blend-mode: soft-light;
+  transition: opacity 0.3s ease;
+}
+.tilt[data-active="true"] .tilt-glare { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; }
+  .tilt { transform: none; }
 }
 
 .leaflet-container { font-family: var(--font-sans); border-radius: inherit; }
 .leaflet-control-attribution { font-size: 9px !important; }
-
-/* Phones: bump small text a notch for readability (unlayered → overrides Tailwind utilities). */
-@media (max-width: 639px) {
-  [class~="text-[10.5px]"], [class~="text-[11px]"], [class~="text-[11.5px]"] { font-size: 12.5px; }
-  [class~="text-[12px]"], [class~="text-[12.5px]"] { font-size: 13.5px; }
-  [class~="text-[13px]"], [class~="text-[13.5px]"] { font-size: 14.5px; }
-  [class~="text-[14px]"], [class~="text-[14.5px]"] { font-size: 15.5px; }
-}

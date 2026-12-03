@@ -77,26 +77,29 @@ export function PrintStudio({ weddingId, data, template: initialTemplate, initia
   const spin = (key: string, icon: React.ReactNode) => (busy === key ? <Loader2 className="animate-spin" /> : icon);
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
-      {/* Controls */}
-      <div className="flex flex-col gap-5">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:items-start">
+      {/* Controls: one column on phones and desktop, two on tablets where the page is still a single column */}
+      <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-1">
         <Card>
-          <CardHeader title="Format" description="Bosmaxona uchun yoki ijtimoiy tarmoqlar uchun" />
-          <div className="flex flex-col gap-4 p-5">
+          <CardHeader title="Format" description="Bosmaxona uchun yoki ijtimoiy tarmoqlar uchun" className="px-4 pt-4 sm:px-5 sm:pt-5" />
+          <div className="flex flex-col gap-4 p-4 sm:p-5">
             <FormatGroup label="Chop etish" items={PRINT_FORMATS} value={fmt.id} onChange={setFmt} />
             <FormatGroup label="Telegram / Instagram" items={DIGITAL_FORMATS} value={fmt.id} onChange={setFmt} />
           </div>
         </Card>
 
         <Card>
-          <CardHeader title="Shablon" />
-          <div className="grid grid-cols-4 gap-2 p-5">
+          <CardHeader title="Shablon" className="px-4 pt-4 sm:px-5 sm:pt-5" />
+          <div className="grid grid-cols-4 gap-2.5 p-4 sm:p-5">
             {THEME_LIST.map((t) => (
               <button
                 key={t.id}
+                type="button"
                 onClick={() => setTemplate(t.id)}
                 title={t.name}
-                className={cn("overflow-hidden rounded-lg ring-1 transition", template === t.id ? "ring-2 ring-brand ring-offset-2" : "ring-line hover:ring-faint")}
+                aria-label={t.name}
+                aria-pressed={template === t.id}
+                className={cn("overflow-hidden rounded-lg transition active:scale-[0.98]", template === t.id ? "ring-2 ring-brand" : "ring-1 ring-line hover:ring-faint")}
               >
                 <InvitationCard data={data} template={t.id} side="front" ratio={148 / 210} />
               </button>
@@ -106,8 +109,8 @@ export function PrintStudio({ weddingId, data, template: initialTemplate, initia
 
         {!digital && (
           <Card>
-            <CardHeader title="Bosmaxona sozlamalari" />
-            <div className="flex flex-col gap-4 p-5">
+            <CardHeader title="Bosmaxona sozlamalari" className="px-4 pt-4 sm:px-5 sm:pt-5" />
+            <div className="flex flex-col gap-4 p-4 sm:p-5">
               <Switch
                 checked={nUp}
                 onChange={setNUp}
@@ -120,8 +123,8 @@ export function PrintStudio({ weddingId, data, template: initialTemplate, initia
                   <Switch checked={marks} onChange={setMarks} label="Kesish belgilari" description="Burchaklarda kesish chiziqlari (crop marks)" />
                 </>
               )}
-              <div className="flex gap-2.5 rounded-xl bg-gold-50 p-3 text-[12px] leading-relaxed text-ink-2 ring-1 ring-gold-100">
-                <Info className="mt-0.5 size-4 shrink-0 text-gold" />
+              <div className="flex gap-2.5 rounded-xl bg-line-2 p-3 text-[13px] leading-relaxed text-ink-2">
+                <Info className="mt-0.5 size-4 shrink-0 text-muted" />
                 <span>
                   PDF 300 DPI sifatda, 2 sahifali bo‘ladi: oldi va orqa tomoni. Bosmaxonaga shu faylni bering.
                 </span>
@@ -132,18 +135,18 @@ export function PrintStudio({ weddingId, data, template: initialTemplate, initia
 
         <div className="flex flex-col gap-2">
           {!digital && (
-            <Button size="lg" onClick={() => download(opts("pdf"), "pdf")} disabled={!!busy} className="h-14 text-[16px]">
+            <Button size="lg" onClick={() => download(opts("pdf"), "pdf")} disabled={!!busy}>
               {spin("pdf", <FileText />)} PDF yuklab olish
             </Button>
           )}
           {digital && (
-            <Button size="lg" onClick={() => download(opts("png"), "png-front")} disabled={!!busy} className="h-14 text-[16px]" style={{ background: "linear-gradient(90deg,#f58529,#dd2a7b 50%,#8134af)" }}>
+            <Button size="lg" onClick={() => download(opts("png"), "png-front")} disabled={!!busy}>
               {spin("png-front", <Download />)} {fmt.id === "story" ? "Story" : "Post"} rasmini yuklab olish
             </Button>
           )}
           {hasTelegram && (
             <Button variant="secondary" size="lg" onClick={() => sendTelegram(opts(digital ? "png" : "pdf"), "tg")} disabled={!!busy}>
-              {spin("tg", <Send />)} Telegram&apos;ga yuborish
+              {spin("tg", <Send className="text-[#229ed9]" />)} Telegram&apos;ga yuborish
             </Button>
           )}
           {!digital && (
@@ -156,21 +159,25 @@ export function PrintStudio({ weddingId, data, template: initialTemplate, initia
               </Button>
             </div>
           )}
-          {busy && <p className="text-center text-[12.5px] text-muted">Fayl tayyorlanmoqda, bir necha soniya…</p>}
+          {busy && (
+            <p role="status" className="py-1 text-center text-[13px] text-muted">
+              Fayl tayyorlanmoqda, bir necha soniya…
+            </p>
+          )}
           {!digital && (
-            <Link href="/xizmatlar?tur=matbaa" className="mt-2 flex items-center gap-3 rounded-2xl border border-gold-100 bg-gold-50 p-4 active:scale-[0.99]">
-              <Printer className="size-5 shrink-0 text-gold" />
-              <span className="min-w-0 flex-1 text-[14px] font-bold">Tayyor PDF faylni qog‘ozga chiqartirish</span>
-              <span className="text-[13px] font-bold text-brand">Bosmaxonalar →</span>
+            <Link href="/xizmatlar?tur=matbaa" className="mt-2 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-faint">
+              <Printer className="size-5 shrink-0 text-muted" />
+              <span className="min-w-0 flex-1 text-sm font-medium leading-snug">Tayyor PDF faylni qog‘ozga chiqartirish</span>
+              <span className="shrink-0 text-[13px] font-semibold text-brand">Bosmaxonalar →</span>
             </Link>
           )}
         </div>
       </div>
 
-      {/* Preview */}
-      <Card className="bg-grain order-first overflow-hidden bg-[#efe9df] lg:order-none">
-        <div className="flex items-center justify-between border-b border-line bg-surface/70 px-5 py-3 text-[12.5px] backdrop-blur">
-          <span className="font-semibold">
+      {/* Preview: a neutral well, the cards float in it. First on phones, sticky beside the controls on desktop. */}
+      <div className="order-first rounded-2xl bg-line-2 lg:sticky lg:top-24 lg:order-none">
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 pt-4 text-[13px] sm:px-6 sm:pt-5">
+          <span className="font-medium text-ink-2">
             {fmt.name} · {fmt.desc}
           </span>
           {!digital && bleed > 0 && (
@@ -179,11 +186,11 @@ export function PrintStudio({ weddingId, data, template: initialTemplate, initia
             </span>
           )}
         </div>
-        <div className="grid gap-6 p-6 sm:grid-cols-2 sm:p-10">
+        <div className="grid grid-cols-2 gap-3 p-4 sm:gap-6 sm:p-6 lg:p-8">
           {(["front", "back"] as const).map((side) => (
-            <div key={side} className="flex flex-col items-center gap-3">
+            <div key={side} className="flex flex-col items-center gap-2.5">
               <div
-                className="relative w-full shadow-[0_24px_48px_-20px_rgb(29_26_22/0.45)]"
+                className="relative w-full overflow-hidden rounded-xl shadow-lift ring-1 ring-ink/5"
                 style={{ maxWidth: digital ? 260 : Math.min(360, 360 * (fullW / 160)) }}
               >
                 <InvitationCard data={data} template={template} side={side} ratio={ratio} bleed={bleedFrac} />
@@ -194,16 +201,16 @@ export function PrintStudio({ weddingId, data, template: initialTemplate, initia
                   />
                 )}
               </div>
-              <span className="text-[12px] font-semibold uppercase tracking-wider text-muted">{side === "front" ? "Old tomoni" : "Orqa tomoni"}</span>
+              <span className="text-[13px] font-medium text-muted">{side === "front" ? "Old tomoni" : "Orqa tomoni"}</span>
             </div>
           ))}
         </div>
         {nUp && !digital && (
-          <div className="flex items-center gap-2 border-t border-line bg-surface/70 px-5 py-3 text-[12.5px] text-muted">
-            <Printer className="size-4" /> A4 varaqda nechta sig‘sa shuncha joylanadi, orqa tomoni ikki tomonlama chop etish uchun ko‘zgu tartibida.
+          <div className="flex items-start gap-2 border-t border-line px-4 py-3 text-[13px] leading-relaxed text-muted sm:px-6">
+            <Printer className="mt-0.5 size-4 shrink-0" /> A4 varaqda nechta sig‘sa shuncha joylanadi, orqa tomoni ikki tomonlama chop etish uchun ko‘zgu tartibida.
           </div>
         )}
-      </Card>
+      </div>
     </div>
   );
 }
@@ -211,29 +218,33 @@ export function PrintStudio({ weddingId, data, template: initialTemplate, initia
 function FormatGroup({ label, items, value, onChange }: { label: string; items: Fmt[]; value: string; onChange: (f: Fmt) => void }) {
   return (
     <div>
-      <div className="mb-2 text-[11px] font-bold uppercase tracking-wider text-faint">{label}</div>
+      <div className="mb-2 text-[13px] font-medium text-muted">{label}</div>
       <div className="grid grid-cols-2 gap-2">
-        {items.map((f) => (
-          <button
-            key={f.id}
-            onClick={() => onChange(f)}
-            className={cn(
-              "flex items-center gap-3 rounded-xl border p-2.5 text-left transition",
-              value === f.id ? "border-brand bg-brand-50 ring-1 ring-brand" : "border-line hover:border-faint/60",
-            )}
-          >
-            <span className="grid h-9 w-9 shrink-0 place-items-center">
-              <span
-                className={cn("block rounded-[2px] border-[1.5px]", value === f.id ? "border-brand bg-surface" : "border-faint bg-surface")}
-                style={{ width: (f.w / Math.max(f.w, f.h)) * 26, height: (f.h / Math.max(f.w, f.h)) * 32 }}
-              />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[13.5px] font-bold">{f.name}</span>
-              <span className="block truncate text-[11px] text-muted">{f.desc}</span>
-            </span>
-          </button>
-        ))}
+        {items.map((f) => {
+          const on = value === f.id;
+          return (
+            <button
+              key={f.id}
+              type="button"
+              onClick={() => onChange(f)}
+              aria-pressed={on}
+              title={f.desc}
+              className={cn("flex min-h-14 items-center gap-2.5 rounded-xl bg-surface px-2.5 py-2 text-left transition", on ? "ring-2 ring-brand" : "ring-1 ring-line hover:ring-faint")}
+            >
+              {/* the sheet drawn to scale — tells the formats apart at a glance */}
+              <span className="grid size-8 shrink-0 place-items-center">
+                <span
+                  className={cn("block rounded-xs border", on ? "border-brand bg-brand-50" : "border-faint bg-surface")}
+                  style={{ width: (f.w / Math.max(f.w, f.h)) * 26, height: (f.h / Math.max(f.w, f.h)) * 32 }}
+                />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{f.name}</span>
+                <span className="block truncate text-xs text-muted tnum">{f.desc}</span>
+              </span>
+            </button>
+          );
+        })}
       </div>
     </div>
   );

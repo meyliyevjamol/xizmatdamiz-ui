@@ -1,5 +1,9 @@
+import { Search } from "lucide-react";
 import { db } from "@/lib/db";
-import { Panel, when } from "@/components/admin/ui";
+import { formatNumber } from "@/lib/utils";
+import { Badge, Card, Empty, PageTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/field";
+import { Table, Td, Th, when } from "@/components/admin/ui";
 
 export default async function AdminUsers({ searchParams }: PageProps<"/admin/foydalanuvchilar">) {
   const { q } = await searchParams;
@@ -20,55 +24,86 @@ export default async function AdminUsers({ searchParams }: PageProps<"/admin/foy
     },
   });
   const total = await db.user.count();
-  return (
-    <Panel title={`Foydalanuvchilar · ${total}`}>
-      <form className="border-b border-line p-3">
-        <input name="q" defaultValue={query} placeholder="Ism yoki telefon bo‘yicha qidirish" className="h-11 w-full rounded-xl border border-line bg-paper px-3.5 text-[15px] outline-none focus:border-brand" />
-      </form>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[720px] text-[13.5px]">
-          <thead className="bg-paper text-left text-[12px] uppercase tracking-wider text-muted">
-            <tr>
-              <th className="px-4 py-2.5">Ism</th>
-              <th className="px-4 py-2.5">Aloqa</th>
-              <th className="px-4 py-2.5">To‘y / taklifnoma</th>
-              <th className="px-4 py-2.5 text-right">Kirishlar</th>
-              <th className="px-4 py-2.5">Oxirgi kirish</th>
-              <th className="px-4 py-2.5">Ro‘yxatdan o‘tgan</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {users.map((u) => (
-              <tr key={u.id} className="align-top">
-                <td className="px-4 py-3 font-semibold">{u.fullName}</td>
-                <td className="px-4 py-3 text-muted">
-                  {u.phone && <div>{u.phone}</div>}
-                  {u.telegramId && <div className="text-[12px]">Telegram ✓</div>}
-                </td>
-                <td className="px-4 py-3">
-                  {u.memberships.length ? (
-                    u.memberships.map((m, i) => (
-                      <div key={i}>
-                        <a href={`/t/${m.wedding.slug}`} target="_blank" className="font-semibold hover:text-brand">{m.wedding.groomName} & {m.wedding.brideName}</a>
-                        <span className="text-[12px] text-muted">
-                          {" "}· {m.role === "OWNER" ? "egasi" : "a’zo"}
-                          {m.wedding.invitation ? ` · ${m.wedding.invitation.isPublished ? "e’lon qilingan" : "qoralama"} · ${m.wedding.invitation.viewsCount} ochildi` : ""}
-                        </span>
-                      </div>
-                    ))
-                  ) : (
-                    <span className="text-muted">—</span>
-                  )}
-                </td>
-                <td className="px-4 py-3 text-right font-bold tnum">{u.visitCount}</td>
-                <td className="px-4 py-3 text-muted">{when(u.lastSeenAt)}</td>
-                <td className="px-4 py-3 text-muted">{when(u.createdAt)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {!users.length && <div className="px-5 py-10 text-center text-[14px] text-muted">Hech kim topilmadi</div>}
+
+  const weddings = (u: (typeof users)[number]) =>
+    u.memberships.map((m, i) => (
+      <div key={i}>
+        <a href={`/t/${m.wedding.slug}`} target="_blank" className="font-medium transition-colors hover:text-brand">{m.wedding.groomName} & {m.wedding.brideName}</a>
+        <span className="text-[13px] text-muted">
+          {" "}· {m.role === "OWNER" ? "egasi" : "a’zo"}
+          {m.wedding.invitation ? ` · ${m.wedding.invitation.isPublished ? "e’lon qilingan" : "qoralama"} · ${m.wedding.invitation.viewsCount} ochildi` : ""}
+        </span>
       </div>
-    </Panel>
+    ));
+
+  return (
+    <>
+      <PageTitle
+        title={<>Foydalanuvchilar <span className="font-medium text-faint tnum">{formatNumber(total)}</span></>}
+        action={
+          <form className="relative w-full sm:w-80">
+            <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" />
+            <Input name="q" defaultValue={query} placeholder="Ism yoki telefon bo‘yicha qidirish" enterKeyHint="search" aria-label="Ism yoki telefon bo‘yicha qidirish" className="pl-10" />
+          </form>
+        }
+      />
+
+      {users.length ? (
+        <Card className="overflow-hidden">
+          <div className="hidden overflow-x-auto md:block">
+            <Table>
+              <thead>
+                <tr>
+                  <Th>Ism</Th>
+                  <Th>Aloqa</Th>
+                  <Th>To‘y / taklifnoma</Th>
+                  <Th className="text-right">Kirishlar</Th>
+                  <Th>Oxirgi kirish</Th>
+                  <Th>Ro‘yxatdan o‘tgan</Th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-line-2">
+                {users.map((u) => (
+                  <tr key={u.id}>
+                    <Td className="font-semibold">{u.fullName}</Td>
+                    <Td className="text-ink-2">
+                      {u.phone && <div className="tnum">{u.phone}</div>}
+                      {u.telegramId && <Badge className={u.phone ? "mt-1" : undefined}>Telegram</Badge>}
+                    </Td>
+                    <Td>{u.memberships.length ? weddings(u) : <span className="text-faint">—</span>}</Td>
+                    <Td className="text-right font-semibold tnum">{u.visitCount}</Td>
+                    <Td className="text-muted">{when(u.lastSeenAt)}</Td>
+                    <Td className="text-muted">{when(u.createdAt)}</Td>
+                  </tr>
+                ))}
+              </tbody>
+            </Table>
+          </div>
+
+          <ul className="divide-y divide-line-2 md:hidden">
+            {users.map((u) => (
+              <li key={u.id} className="flex flex-col gap-1.5 px-4 py-3.5 text-sm">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 text-[15px] font-semibold">{u.fullName}</span>
+                  <span className="shrink-0 text-xs text-muted">{when(u.createdAt)}</span>
+                </div>
+                {(u.phone || u.telegramId) && (
+                  <div className="flex flex-wrap items-center gap-2 text-ink-2">
+                    {u.phone && <span className="tnum">{u.phone}</span>}
+                    {u.telegramId && <Badge>Telegram</Badge>}
+                  </div>
+                )}
+                {u.memberships.length > 0 && <div className="flex flex-col gap-0.5 leading-snug">{weddings(u)}</div>}
+                <div className="text-xs text-muted">
+                  Kirishlar: <span className="font-semibold text-ink-2 tnum">{u.visitCount}</span> · Oxirgi kirish: {when(u.lastSeenAt)}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : (
+        <Empty title="Hech kim topilmadi" />
+      )}
+    </>
   );
 }

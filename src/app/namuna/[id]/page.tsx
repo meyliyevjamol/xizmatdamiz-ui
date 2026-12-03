@@ -5,7 +5,7 @@ import type { CardData } from "@/components/invitation/types";
 
 export const metadata = { robots: { index: false } };
 
-/** Bare sample of one template front (no personal data). Used to photograph templates for the landing 3D carousel. */
+/** Bare sample of one template front (no personal data) — handy for taking a picture of a template. */
 export default async function Namuna({ params }: PageProps<"/namuna/[id]">) {
   const { id } = await params;
   if (!TEMPLATE_IDS.includes(id)) notFound();

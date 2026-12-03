@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import { can, requireMember, sharedWithMe } from "@/lib/access";
 import { getWeddingFull, myBudget } from "@/lib/queries";
 import { ExpenseCalculator } from "@/components/cabinet/expense-calculator";
+import { PageTitle } from "@/components/ui/card";
 import { track } from "@/lib/analytics";
 
 export const metadata = { title: "Xarajatlar kalkulyatori" };
@@ -14,10 +15,7 @@ export default async function ExpensesPage({ params }: PageProps<"/kabinet/[id]/
   if (!w) notFound();
   return (
     <>
-      <div className="mx-auto mb-4 max-w-3xl">
-        <h2 className="font-display text-[30px] font-semibold leading-tight tracking-tight">Xarajatlar</h2>
-        <p className="mt-1 text-[14.5px] text-muted">Qatorni bosing — narx va to‘lovni kiriting.</p>
-      </div>
+      <PageTitle title="Xarajatlar" description="Qatorni bosing — narx va to‘lovni kiriting." />
       <ExpenseCalculator
         weddingId={w.id}
         initialItems={w.expenses}

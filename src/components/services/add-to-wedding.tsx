@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { addVendorToWedding } from "@/app/actions/vendors";
 import { cn, formatNumber } from "@/lib/utils";
 import { PRICE_UNITS, type ScopeT } from "@/lib/wedding-data";
-import { Button } from "@/components/ui/button";
+import { Button, ButtonLink } from "@/components/ui/button";
 import { Select } from "@/components/ui/field";
 import { ScopePicker } from "@/components/cabinet/scope-picker";
 
@@ -42,67 +42,79 @@ export function AddToWedding({
   if (!loggedIn)
     return (
       <div className="flex flex-col gap-2">
-        <Link href={`/kirish?next=${encodeURIComponent(next)}`} className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[15px] font-bold text-white hover:bg-brand-600">
-          <Plus className="size-5" /> To‘yimga qo‘shish
-        </Link>
-        <p className="text-center text-[12px] text-muted">Byudjetga qo‘shish uchun kiring</p>
+        <ButtonLink href={`/kirish?next=${encodeURIComponent(next)}`} variant="secondary" size="lg" className="w-full">
+          <Plus /> To‘yimga qo‘shish
+        </ButtonLink>
+        <p className="text-center text-[13px] text-muted">Byudjetga qo‘shish uchun kiring</p>
       </div>
     );
 
   if (!weddings.length)
     return (
-      <Link href="/kabinet" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[15px] font-bold text-white hover:bg-brand-600">
-        <Plus className="size-5" /> Avval to‘y qo‘shing
-      </Link>
+      <ButtonLink href="/kabinet" variant="secondary" size="lg" className="w-full">
+        <Plus /> Avval to‘y qo‘shing
+      </ButtonLink>
     );
 
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {packages.length > 0 && (
-        <div className="flex flex-col gap-1.5">
-          {packages.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              onClick={() => setPkg(p.id)}
-              className={cn("flex items-start gap-3 rounded-xl border p-3 text-left transition", pkg === p.id ? "border-brand bg-brand-50/60 ring-1 ring-brand" : "border-line hover:border-faint/60")}
-            >
-              <span className={cn("mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border-[1.5px]", pkg === p.id ? "border-brand bg-brand" : "border-line")}>
-                {pkg === p.id && <span className="size-1.5 rounded-full bg-white" />}
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block text-[13.5px] font-bold">{p.name}</span>
-                {p.description && <span className="block text-[12px] leading-snug text-muted">{p.description}</span>}
-              </span>
-              <span className="shrink-0 text-right text-[13.5px] font-extrabold tnum">
-                {formatNumber(p.price)}
-                {PRICE_UNITS[p.unit] && <span className="block text-[10.5px] font-semibold text-muted">{PRICE_UNITS[p.unit]}</span>}
-              </span>
-            </button>
-          ))}
+        <div className="flex flex-col gap-1.5" role="radiogroup" aria-label="Paket">
+          {packages.map((p) => {
+            const on = pkg === p.id;
+            return (
+              <button
+                key={p.id}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => setPkg(p.id)}
+                className={cn("flex items-start gap-3 rounded-xl border p-3 text-left transition-colors", on ? "border-brand bg-brand-50" : "border-line hover:border-faint")}
+              >
+                <span className={cn("mt-0.5 grid size-[18px] shrink-0 place-items-center rounded-full border-2", on ? "border-brand bg-brand" : "border-faint")}>{on && <span className="size-1.5 rounded-full bg-white" />}</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold">{p.name}</span>
+                  {p.description && <span className="mt-0.5 block text-[13px] leading-snug text-muted">{p.description}</span>}
+                </span>
+                <span className="shrink-0 text-right text-sm font-semibold tnum">
+                  {formatNumber(p.price)}
+                  {PRICE_UNITS[p.unit] && <span className="block text-xs font-normal text-muted">{PRICE_UNITS[p.unit]}</span>}
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
       {weddings.length > 1 && (
-        <Select value={weddingId} onChange={(e) => setWeddingId(e.target.value)}>
+        <Select value={weddingId} onChange={(e) => setWeddingId(e.target.value)} aria-label="To‘y">
           {weddings.map((x) => (
-            <option key={x.id} value={x.id}>{x.label}</option>
+            <option key={x.id} value={x.id}>
+              {x.label}
+            </option>
           ))}
         </Select>
       )}
       <div className="flex flex-col gap-1.5">
-        <span className="text-[12.5px] font-semibold text-muted">Byudjetda kim ko‘radi?</span>
+        <span className="text-[13px] font-medium text-ink-2">Byudjetda kim ko‘radi?</span>
         <ScopePicker value={scope} onChange={setScope} labels />
       </div>
-      {conflict && <div className="rounded-xl bg-rose-50 px-3 py-2 text-[12.5px] font-medium text-rose ring-1 ring-rose/15">Diqqat: to‘y sanangizda bu xizmat band ko‘rinadi.</div>}
+      {conflict && (
+        <div role="alert" className="rounded-xl bg-rose-50 px-3.5 py-2.5 text-[13px] font-medium text-rose">
+          Diqqat: to‘y sanangizda bu xizmat band ko‘rinadi.
+        </div>
+      )}
       {done ? (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center justify-center gap-2 rounded-xl bg-ok-50 py-3 text-[14px] font-bold text-ok">
-            <Check className="size-5" /> Byudjetga qo‘shildi
+        <div className="flex flex-col gap-2 rounded-xl bg-ok-50 px-4 py-3 text-center">
+          <div className="flex items-center justify-center gap-2 text-sm font-semibold text-ok">
+            <Check className="size-[18px]" strokeWidth={2.5} /> Byudjetga qo‘shildi
           </div>
-          <Link href={`/kabinet/${done}/xarajatlar`} className="text-center text-[13px] font-semibold text-brand hover:underline">Xarajatlarni ko‘rish →</Link>
+          <Link href={`/kabinet/${done}/xarajatlar`} className="text-[13px] font-semibold text-brand hover:underline">
+            Xarajatlarni ko‘rish
+          </Link>
         </div>
       ) : (
         <Button
+          variant="secondary"
           size="lg"
           disabled={pending || !weddingId}
           onClick={() =>

@@ -24,7 +24,7 @@ export function RegionDistrict({
   districtLabel?: string;
 }) {
   const list = districtsOf(region);
-  const cls = big ? "h-12 text-[16px]" : undefined;
+  const cls = big ? "h-12" : undefined;
   return (
     <div className={cn("grid grid-cols-2 gap-3", className)}>
       <Field label={regionLabel}>

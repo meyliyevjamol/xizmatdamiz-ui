@@ -43,7 +43,8 @@ export function MoneyInput({
       }}
       onFocus={(e) => e.target.select()}
       className={cn(
-        "h-9 w-full rounded-lg border border-transparent bg-transparent px-2.5 text-right text-[13.5px] font-semibold tnum text-ink outline-none transition placeholder:text-faint hover:border-line hover:bg-surface focus:border-brand focus:bg-surface focus:shadow-ring",
+        // compact table cell: 16px on phones (iOS zoom), 14px from tablets up
+        "h-10 w-full rounded-lg border border-transparent bg-transparent px-2.5 text-right text-base font-semibold tnum text-ink outline-none transition placeholder:text-faint hover:border-line hover:bg-surface focus:border-brand focus:bg-surface focus:shadow-ring sm:h-9 sm:text-sm",
         className,
       )}
     />

@@ -5,6 +5,7 @@ import { daysUntil, formatDate } from "@/lib/utils";
 import { WeddingTabs } from "@/components/cabinet/wedding-tabs";
 import { MobileNav } from "@/components/cabinet/mobile-nav";
 import { SectionSubnav } from "@/components/cabinet/sections";
+import { Badge } from "@/components/ui/card";
 import { expenseWhere } from "@/lib/access";
 import { expenseTotal } from "@/lib/wedding-data";
 import { db } from "@/lib/db";
@@ -27,70 +28,43 @@ export default async function WeddingLayout({ children, params }: LayoutProps<"/
     limit: Number(member.side === "KUYOV" ? wedding.budgetKuyov : wedding.budgetKelin),
   };
   const kelin = member.side === "KELIN";
+  const countdown = days !== null && days >= 0 ? (days === 0 ? "Bugun" : `${days} kun qoldi`) : null;
 
   return (
     <div className="pb-24 lg:pb-0">
-      {/* Phone: compact header */}
-      <div className="border-b border-line bg-surface/70 lg:hidden">
-        <div className="container-page flex items-center gap-3 py-3">
+      <div className="border-b border-line bg-surface">
+        <div className="container-page pt-4 lg:pt-8">
           {many && (
-            <Link href="/kabinet?barchasi=1" className="grid size-10 shrink-0 place-items-center rounded-full bg-line-2 text-ink-2" aria-label="Barcha to‘ylar">
-              <ChevronLeft className="size-5" />
-            </Link>
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="truncate font-display text-[24px] font-semibold leading-tight">
-              {wedding.groomName} <span className="font-normal italic text-gold">&</span> {wedding.brideName}
-            </div>
-            <div className="flex items-center gap-1.5 truncate text-[12.5px] text-muted">
-              <span className={`size-1.5 shrink-0 rounded-full ${kelin ? "bg-rose" : "bg-brand"}`} />
-              {SIDE_LABEL[member.side]}
-              {wedding.weddingDate ? ` · ${formatDate(wedding.weddingDate)}` : ""}
-            </div>
-          </div>
-          {days !== null && days >= 0 && (
-            <div className="shrink-0 rounded-2xl bg-gold-50 px-3 py-1.5 text-center ring-1 ring-gold-100">
-              <div className="text-[18px] font-extrabold leading-none text-gold-600 tnum">{days}</div>
-              <div className="text-[10px] font-bold uppercase text-gold-600/80">kun</div>
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Desktop header */}
-      <div className="hidden border-b border-line bg-surface/60 lg:block">
-        <div className="container-page pt-7">
-          {many && (
-            <Link href="/kabinet?barchasi=1" className="mb-3 inline-flex items-center gap-1 text-[13px] font-semibold text-muted hover:text-ink">
+            <Link href="/kabinet?barchasi=1" className="-ml-1 mb-2 inline-flex h-8 items-center gap-1 text-[13px] font-medium text-muted transition-colors hover:text-ink">
               <ChevronLeft className="size-4" /> Barcha to‘ylar
             </Link>
           )}
-          <div className="flex items-end justify-between">
-            <div>
-              <h1 className="font-display text-[44px] font-semibold leading-none tracking-tight">
-                {wedding.groomName} <span className="font-normal italic text-gold">&</span> {wedding.brideName}
-              </h1>
-              <div className="mt-2.5 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+          <div className="flex items-end justify-between gap-4 pb-4 lg:pb-0">
+            <div className="min-w-0">
+              {/* the wedding is the context; each page brings its own <h1> */}
+              <p className="truncate text-xl font-bold tracking-tight lg:text-2xl">
+                {wedding.groomName} <span className="font-normal text-faint">&</span> {wedding.brideName}
+              </p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1.5 text-sm text-muted">
                 <span>{wedding.weddingDate ? formatDate(wedding.weddingDate, true) : "Sana belgilanmagan"}</span>
-                {days !== null && days >= 0 && (
-                  <span className="rounded-full bg-gold-50 px-2.5 py-0.5 text-[12px] font-bold text-gold-600 ring-1 ring-gold-100">
-                    {days === 0 ? "Bugun!" : `${days} kun qoldi`}
-                  </span>
-                )}
-                <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-bold ring-1 ${kelin ? "bg-rose-50 text-rose ring-rose/15" : "bg-brand-50 text-brand ring-brand-100"}`}>
-                  <span className={`size-1.5 rounded-full ${kelin ? "bg-rose" : "bg-brand"}`} />
+                {countdown && <Badge tone="warn">{countdown}</Badge>}
+                <Badge tone={kelin ? "rose" : "brand"}>
                   {SIDE_LABEL[member.side]}
-                  {member.relation ? ` · ${member.relation}` : ""} · {ROLE_LABEL[member.role]}
-                </span>
+                  <span className="hidden sm:inline">
+                    {member.relation ? ` · ${member.relation}` : ""} · {ROLE_LABEL[member.role]}
+                  </span>
+                </Badge>
               </div>
             </div>
             {inv?.isPublished && (
-              <Link href={`/t/${wedding.slug}`} target="_blank" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline">
-                Taklifnomani ochish <ExternalLink className="size-3.5" />
+              <Link href={`/t/${wedding.slug}`} target="_blank" className="hidden shrink-0 items-center gap-1.5 pb-0.5 text-sm font-medium text-brand hover:underline lg:inline-flex">
+                Taklifnomani ochish <ExternalLink className="size-4" />
               </Link>
             )}
           </div>
-          <WeddingTabs id={id} taskBadge={myTasks} />
+          <div className="hidden lg:block">
+            <WeddingTabs id={id} taskBadge={myTasks} />
+          </div>
         </div>
       </div>
 

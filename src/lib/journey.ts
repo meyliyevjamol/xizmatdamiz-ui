@@ -17,7 +17,6 @@ export type JourneyStage = {
   id: StageId;
   title: string;
   short: string;
-  emoji: string;
   question: string; // how it's phrased in onboarding
   hint: string;
   items: JourneyItem[];
@@ -30,7 +29,6 @@ export const JOURNEY: JourneyStage[] = [
     id: "sovchilik",
     title: "Tanishuv va sovchilik",
     short: "Sovchilik",
-    emoji: "🤝",
     question: "Endi tanishdik, sovchilik boshlanmoqda",
     hint: "Ikki oila tanishadi, sovchilar boriladi",
     items: [
@@ -44,7 +42,6 @@ export const JOURNEY: JourneyStage[] = [
     id: "fotiha",
     title: "Fotiha (non sindirish)",
     short: "Fotiha",
-    emoji: "🍞",
     question: "Fotiha bo‘ldi yoki yaqinda bo‘ladi",
     hint: "Non sindiriladi, sarpo va uzuk beriladi",
     items: [
@@ -59,7 +56,6 @@ export const JOURNEY: JourneyStage[] = [
     id: "nikoh",
     title: "Nikoh (FHDYo) ga tayyorgarlik",
     short: "FHDYo",
-    emoji: "📜",
     question: "Nikohdan o‘tishga (FHDYo) tayyorlanyapmiz",
     hint: "Tibbiy ko‘rik, ariza, uzuklar",
     items: [
@@ -76,7 +72,6 @@ export const JOURNEY: JourneyStage[] = [
     id: "toy",
     title: "To‘yga tayyorgarlik",
     short: "To‘yga tayyorgarlik",
-    emoji: "🎉",
     question: "To‘y sanasi bor, to‘yga tayyorlanyapmiz",
     hint: "To‘yxona, osh, musiqa, taklifnoma",
     items: [
@@ -97,7 +92,6 @@ export const JOURNEY: JourneyStage[] = [
     id: "kun",
     title: "To‘y kuni",
     short: "To‘y kuni",
-    emoji: "💍",
     question: "To‘y juda yaqin — 2 haftadan kam qoldi",
     hint: "Oxirgi tekshiruvlar va mas’ullar",
     items: [
@@ -111,7 +105,6 @@ export const JOURNEY: JourneyStage[] = [
     id: "keyin",
     title: "To‘ydan keyin",
     short: "To‘ydan keyin",
-    emoji: "🌸",
     question: "To‘y o‘tdi — kelin salom, charlar",
     hint: "Kelin salom, charlar, rahmat",
     items: [

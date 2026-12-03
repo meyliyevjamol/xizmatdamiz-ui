@@ -36,20 +36,19 @@ export function Sheet({
   if (!open || typeof document === "undefined") return null;
   return createPortal(
     <div className="fixed inset-0 z-[2000] flex items-end justify-center sm:items-center sm:p-6">
-      <div className="absolute inset-0 bg-ink/40 backdrop-blur-[2px] animate-fade-up" style={{ animationDuration: "0.15s" }} onClick={onClose} />
+      <div className="absolute inset-0 animate-fade-in bg-ink/45" onClick={onClose} />
       <div
         role="dialog"
         aria-modal="true"
         className={cn(
-          "relative flex max-h-[92dvh] w-full flex-col rounded-t-[28px] bg-surface shadow-[0_-20px_60px_-20px_rgb(0_0_0/0.35)] animate-fade-up sm:max-w-[460px] sm:rounded-[28px]",
+          "relative flex max-h-[92dvh] w-full animate-fade-up flex-col rounded-t-3xl bg-surface shadow-lift sm:max-w-[460px] sm:rounded-2xl",
           className,
         )}
-        style={{ animationDuration: "0.22s" }}
       >
-        <div className="mx-auto mt-2.5 h-1.5 w-10 shrink-0 rounded-full bg-line sm:hidden" />
+        <div className="mx-auto mt-2.5 h-1 w-9 shrink-0 rounded-full bg-line sm:hidden" />
         <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-2 pt-3 sm:pt-5">
-          <div className="text-[18px] font-bold tracking-tight">{title}</div>
-          <button onClick={onClose} className="grid size-10 place-items-center rounded-full bg-line-2 text-ink-2 hover:bg-line" aria-label="Yopish">
+          <div className="text-lg font-semibold tracking-tight">{title}</div>
+          <button onClick={onClose} className="-mr-2 grid size-10 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-line-2 hover:text-ink" aria-label="Yopish">
             <X className="size-5" />
           </button>
         </div>

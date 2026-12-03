@@ -36,10 +36,10 @@ export function TgEntry({ next }: { next: string | null }) {
   }, [next, router]);
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-5 bg-paper px-8 text-center">
-      <LogoMark className="size-16" />
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 bg-surface px-8 text-center">
+      <LogoMark className="size-14" />
       <Wordmark />
-      {error ? <p className="text-[15px] text-rose">{error}</p> : <Loader2 className="size-6 animate-spin text-brand" />}
+      {error ? <p role="alert" className="text-[15px] text-rose">{error}</p> : <Loader2 className="mt-2 size-6 animate-spin text-muted" />}
     </div>
   );
 }

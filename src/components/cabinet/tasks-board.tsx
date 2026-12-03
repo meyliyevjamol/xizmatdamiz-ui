@@ -1,15 +1,15 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, Check, ChevronDown, Clock, Handshake, Lock, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { createTask, deleteTask, toggleTask, updateTask } from "@/app/actions/tasks";
 import { cn } from "@/lib/utils";
 import { TASK_SUGGESTIONS, scopeOf, type ScopeT } from "@/lib/wedding-data";
-import { Card } from "@/components/ui/card";
+import { Card, Empty } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Field, Input, Select } from "@/components/ui/field";
+import { Field, Input, Segmented, Select } from "@/components/ui/field";
 import { DatePicker, formatPretty } from "@/components/ui/date-picker";
 import { TimePicker } from "@/components/ui/time-picker";
 import { Sheet } from "@/components/ui/sheet";
@@ -50,6 +50,7 @@ function addDays(iso: string, d: number) {
 }
 
 type Draft = { id: string | null; title: string; dueDate: string; dueTime: string; assigneeId: string; scope: ScopeT };
+type AvatarTone = "brand" | "rose" | "neutral";
 
 export function TasksBoard({
   weddingId,
@@ -83,7 +84,7 @@ export function TasksBoard({
   const groups = (() => {
     const g: { id: string; title: string; tone?: string; rows: TaskRow[] }[] = [
       { id: "late", title: "Muddati o‘tgan", tone: "text-rose", rows: [] },
-      { id: "today", title: "Bugun", tone: "text-gold-600", rows: [] },
+      { id: "today", title: "Bugun", tone: "text-warn", rows: [] },
       { id: "week", title: "Shu hafta", rows: [] },
       { id: "later", title: "Keyinroq", rows: [] },
       { id: "none", title: "Muddatsiz", rows: [] },
@@ -103,7 +104,7 @@ export function TasksBoard({
     setTasks((p) => p.map((x) => (x.id === t.id ? { ...x, status: next } : x)));
     start(async () => {
       await toggleTask(t.id, next === "DONE");
-      if (next === "DONE") toast.success("Bajarildi 🎉");
+      if (next === "DONE") toast.success("Bajarildi");
     });
   };
 
@@ -175,36 +176,51 @@ export function TasksBoard({
     setDraft({ id: t.id, title: t.title, dueDate: t.dueDate ?? "", dueTime: t.dueTime ?? "", assigneeId: t.assigneeId ?? "", scope: scopeOf(t) });
   };
 
+  // avatar colour follows the assignee's side: kuyov = brand, kelin = rose
+  const toneOf = (userId: string | null): AvatarTone => {
+    const side = members.find((m) => m.userId === userId)?.side;
+    return side === "KELIN" ? "rose" : side === "KUYOV" ? "brand" : "neutral";
+  };
+
   return (
-    <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
       <div className="flex min-w-0 flex-col gap-5">
         {canEdit && (
           <div className="flex flex-col gap-3">
-            <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface p-2 pl-4 shadow-soft focus-within:border-brand focus-within:shadow-ring">
+            <div className="flex items-center gap-1 rounded-xl border border-line bg-surface p-1.5 pl-4 transition hover:border-faint focus-within:border-brand focus-within:shadow-ring">
               <input
                 value={quick}
                 onChange={(e) => setQuick(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && quickAdd()}
                 placeholder="Yangi vazifa yozing…"
-                className="h-11 min-w-0 flex-1 bg-transparent text-[16px] outline-none placeholder:text-faint"
+                aria-label="Yangi vazifa"
+                className="h-11 min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-faint"
               />
-              <button
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
                 onClick={() => setDraft({ id: null, title: quick, dueDate: "", dueTime: "", assigneeId: meId, scope: "SIDE" })}
-                className="grid size-11 shrink-0 place-items-center rounded-xl text-muted hover:bg-line-2"
+                className="size-11 shrink-0 text-muted [&_svg]:size-5"
                 aria-label="Batafsil"
                 title="Kimga, qachon — batafsil"
               >
-                <SlidersHorizontal className="size-5" />
-              </button>
-              <button onClick={quickAdd} disabled={!quick.trim() || pending} className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand text-white disabled:opacity-40" aria-label="Qo‘shish">
-                <Plus className="size-6" />
-              </button>
+                <SlidersHorizontal />
+              </Button>
+              <Button type="button" size="icon" onClick={quickAdd} disabled={!quick.trim() || pending} className="size-11 shrink-0 [&_svg]:size-5" aria-label="Qo‘shish">
+                <Plus />
+              </Button>
             </div>
             {suggestions.length > 0 && (
-              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:flex-wrap sm:px-0">
                 {suggestions.map((s) => (
-                  <button key={s.title} onClick={() => setQuick(s.title)} className="h-9 shrink-0 rounded-full bg-surface px-3.5 text-[13px] font-semibold text-ink-2 ring-1 ring-line">
-                    + {s.title}
+                  <button
+                    key={s.title}
+                    onClick={() => setQuick(s.title)}
+                    className="inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium text-ink-2 transition-colors hover:border-faint sm:h-9"
+                  >
+                    <Plus className="size-3.5 shrink-0 text-muted" />
+                    {s.title}
                   </button>
                 ))}
               </div>
@@ -212,46 +228,44 @@ export function TasksBoard({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-line-2 p-1">
-          {(
-            [
-              [false, `Hammasi (${tasks.filter((t) => t.status === "TODO").length})`],
-              [true, `Menga (${mineCount})`],
-            ] as const
-          ).map(([v, l]) => (
-            <button key={String(v)} onClick={() => setMineOnly(v)} className={cn("h-10 rounded-lg text-[14px] font-bold transition", mineOnly === v ? "bg-surface shadow-soft" : "text-muted")}>
-              {l}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          value={mineOnly ? "mine" : "all"}
+          onChange={(v) => setMineOnly(v === "mine")}
+          options={[
+            { id: "all", label: `Hammasi (${tasks.filter((t) => t.status === "TODO").length})` },
+            { id: "mine", label: `Menga (${mineCount})` },
+          ]}
+          className="sm:max-w-sm"
+        />
 
         {groups.map((g) => (
           <section key={g.id}>
-            <h3 className={cn("mb-2 px-1 text-[13px] font-bold uppercase tracking-wider text-faint", g.tone)}>{g.title}</h3>
+            <h3 className={cn("mb-2 px-1 text-[13px] font-medium text-muted", g.tone)}>
+              {g.title} <span className="ml-1 font-normal text-faint tnum">{g.rows.length}</span>
+            </h3>
             <Card className="divide-y divide-line-2 overflow-hidden">
               {g.rows.map((t) => (
-                <Item key={t.id} t={t} meId={meId} today={today} onToggle={() => toggle(t)} onOpen={() => openTask(t)} />
+                <Item key={t.id} t={t} meId={meId} today={today} tone={toneOf(t.assigneeId)} onToggle={() => toggle(t)} onOpen={() => openTask(t)} />
               ))}
             </Card>
           </section>
         ))}
 
-        {!groups.length && (
-          <Card className="flex flex-col items-center gap-2 px-6 py-12 text-center">
-            <span className="font-script text-[44px] leading-none text-gold">Ajoyib!</span>
-            <p className="text-[15px] text-muted">{mineOnly ? "Sizga ochiq vazifa yo‘q." : "Ochiq vazifa yo‘q."}</p>
-          </Card>
-        )}
+        {!groups.length && <Empty title="Ajoyib!">{mineOnly ? "Sizga ochiq vazifa yo‘q." : "Ochiq vazifa yo‘q."}</Empty>}
 
         {done.length > 0 && (
           <section>
-            <button onClick={() => setShowDone(!showDone)} className="mb-2 flex items-center gap-2 px-1 text-[13px] font-bold uppercase tracking-wider text-faint">
-              <ChevronDown className={cn("size-4 transition", !showDone && "-rotate-90")} /> Bajarilganlar ({done.length})
+            <button
+              onClick={() => setShowDone(!showDone)}
+              aria-expanded={showDone}
+              className="-ml-1.5 mb-1 inline-flex h-10 items-center gap-1.5 rounded-full px-2.5 text-[13px] font-medium text-muted transition-colors hover:text-ink"
+            >
+              <ChevronDown className={cn("size-4 transition-transform", !showDone && "-rotate-90")} /> Bajarilganlar ({done.length})
             </button>
             {showDone && (
               <Card className="divide-y divide-line-2 overflow-hidden">
                 {done.map((t) => (
-                  <Item key={t.id} t={t} meId={meId} today={today} onToggle={() => toggle(t)} onOpen={() => openTask(t)} />
+                  <Item key={t.id} t={t} meId={meId} today={today} tone={toneOf(t.assigneeId)} onToggle={() => toggle(t)} onOpen={() => openTask(t)} />
                 ))}
               </Card>
             )}
@@ -259,23 +273,23 @@ export function TasksBoard({
         )}
       </div>
 
-      <div className="hidden lg:block">
-        <Card className="sticky top-24 p-5">
-          <div className="text-[14px] font-bold">Kim nima qilyapti</div>
-          <ul className="mt-3 flex flex-col gap-3">
+      <aside className="hidden lg:sticky lg:top-24 lg:block">
+        <Card className="p-5">
+          <h3 className="text-base font-semibold tracking-tight">Kim nima qilyapti</h3>
+          <ul className="mt-4 flex flex-col gap-4">
             {members.map((m) => {
               const open = tasks.filter((t) => t.assigneeId === m.userId && t.status === "TODO").length;
               const closed = tasks.filter((t) => t.assigneeId === m.userId && t.status === "DONE").length;
               const pct = open + closed ? Math.round((closed / (open + closed)) * 100) : 0;
               return (
-                <li key={m.userId} className="flex items-center gap-2.5">
+                <li key={m.userId} className="flex items-center gap-3">
                   <Avatar name={m.name} tone={m.side === "KELIN" ? "rose" : "brand"} />
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2 text-[13px]">
-                      <span className="truncate font-semibold">{m.userId === meId ? "Siz" : memberLabel(m)}</span>
-                      <span className="shrink-0 text-[12px] text-muted tnum">{closed}/{open + closed}</span>
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="truncate text-sm font-medium">{m.userId === meId ? "Siz" : memberLabel(m)}</span>
+                      <span className="shrink-0 text-[13px] text-muted tnum">{closed}/{open + closed}</span>
                     </div>
-                    <div className="mt-1 h-1.5 rounded-full bg-line-2">
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line-2">
                       <div className={cn("h-full rounded-full", m.side === "KELIN" ? "bg-rose" : "bg-brand")} style={{ width: `${pct}%` }} />
                     </div>
                   </div>
@@ -284,7 +298,7 @@ export function TasksBoard({
             })}
           </ul>
         </Card>
-      </div>
+      </aside>
 
       <Sheet
         open={!!draft}
@@ -294,9 +308,9 @@ export function TasksBoard({
           <div className="flex gap-2">
             {draft?.id && (
               <Button
-                variant="secondary"
+                variant="danger"
                 size="lg"
-                className="px-4 text-rose"
+                className="px-4"
                 aria-label="O‘chirish"
                 onClick={() => {
                   if (!draft.id || !confirm("Vazifa o‘chirilsinmi?")) return;
@@ -316,28 +330,27 @@ export function TasksBoard({
         }
       >
         {draft && (
-          <div className="flex flex-col gap-4 pb-2">
+          <div className="flex flex-col gap-5 pb-2">
             <Field label="Nima qilish kerak?">
-              <Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} className="h-12 text-[16px]" />
+              <Input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} />
             </Field>
             <Field label="Kim bajaradi?">
-              <Select value={draft.assigneeId} onChange={(e) => setDraft({ ...draft, assigneeId: e.target.value })} disabled={draft.scope === "PRIVATE"} className="h-12 text-[15px]">
+              <Select value={draft.assigneeId} onChange={(e) => setDraft({ ...draft, assigneeId: e.target.value })} disabled={draft.scope === "PRIVATE"}>
                 <option value="">Hech kim</option>
                 {members.map((m) => (
                   <option key={m.userId} value={m.userId}>{m.userId === meId ? "Men" : `${memberLabel(m)} — ${m.name}`}</option>
                 ))}
               </Select>
             </Field>
-            <Field label="Qachongacha?">
+            <Group label="Qachongacha?">
               <DatePicker value={draft.dueDate} onChange={(v) => setDraft({ ...draft, dueDate: v })} placeholder="Sanani tanlang" inline />
-            </Field>
-            <Field label="Soat nechada? (ixtiyoriy)">
+            </Group>
+            <Group label="Soat nechada? (ixtiyoriy)">
               <TimePicker value={draft.dueTime} onChange={(v) => setDraft({ ...draft, dueTime: v })} placeholder="Vaqtni tanlang" inline />
-            </Field>
-            <div>
-              <div className="mb-1.5 text-[13px] font-semibold text-ink-2">Kim ko‘radi?</div>
+            </Group>
+            <Group label="Kim ko‘radi?">
               <ScopePicker value={draft.scope} onChange={(v) => setDraft({ ...draft, scope: v })} size="md" />
-            </div>
+            </Group>
           </div>
         )}
       </Sheet>
@@ -345,42 +358,57 @@ export function TasksBoard({
   );
 }
 
-function Item({ t, meId, today, onToggle, onOpen }: { t: TaskRow; meId: string; today: string; onToggle: () => void; onOpen: () => void }) {
+/** A labelled block for controls that are not a single input (so no <label> wrapper). */
+function Group({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div>
+      <div className="mb-1.5 text-[13px] font-medium text-ink-2">{label}</div>
+      {children}
+    </div>
+  );
+}
+
+function Item({ t, meId, today, tone, onToggle, onOpen }: { t: TaskRow; meId: string; today: string; tone: AvatarTone; onToggle: () => void; onOpen: () => void }) {
   const done = t.status === "DONE";
   const late = !done && t.dueDate && t.dueDate < today;
+  const dueToday = !done && t.dueDate === today;
   const scope = scopeOf(t);
   return (
-    <div className="flex items-center gap-3 px-4 py-3">
-      <button
-        onClick={onToggle}
-        disabled={!t.canToggle}
-        className={cn("grid size-8 shrink-0 place-items-center rounded-full border-2 transition disabled:opacity-40", done ? "border-ok bg-ok text-white" : "border-line active:bg-ok-50")}
-        aria-label="Bajarildi"
-      >
-        {done && <Check className="size-4" strokeWidth={3} />}
-      </button>
-      <button onClick={onOpen} className="min-w-0 flex-1 py-0.5 text-left">
-        <span className={cn("block text-[15px] font-medium leading-snug", done && "text-muted line-through decoration-faint")}>{t.title}</span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[12.5px] text-muted">
-          {t.dueDate && (
-            <span className={cn("inline-flex items-center gap-1 font-semibold", late && "text-rose")}>
-              <CalendarDays className="size-3.5" />
-              {t.dueDate === today ? "Bugun" : formatPretty(t.dueDate, false)}
-              {t.dueTime && (
-                <>
-                  <Clock className="ml-1 size-3.5" /> {t.dueTime}
-                </>
-              )}
-            </span>
+    <div className="flex items-center gap-1 py-1.5 pl-2 pr-4 sm:pr-5">
+      <button onClick={onToggle} disabled={!t.canToggle} className="group grid size-10 shrink-0 place-items-center rounded-full disabled:opacity-40" aria-label="Bajarildi" aria-pressed={done}>
+        <span
+          className={cn(
+            "grid size-6 place-items-center rounded-full border-2 transition-colors",
+            done ? "border-ok bg-ok text-white" : "border-line group-hover:border-faint group-active:bg-ok-50",
           )}
-          {scope === "PRIVATE" && <span className="inline-flex items-center gap-1 text-gold-600"><Lock className="size-3.5" /> Shaxsiy</span>}
-          {scope === "SHARED" && <span className="inline-flex items-center gap-1 text-ok"><Handshake className="size-3.5" /> Umumiy</span>}
+        >
+          {done && <Check className="size-3.5" strokeWidth={3} />}
         </span>
       </button>
+      <button onClick={onOpen} className="min-w-0 flex-1 py-2 text-left">
+        <span className={cn("block text-[15px] font-medium leading-snug", done && "text-muted line-through decoration-faint")}>{t.title}</span>
+        {(t.dueDate || scope !== "SIDE") && (
+          <span className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[13px] text-muted">
+            {t.dueDate && (
+              <span className={cn("inline-flex items-center gap-1 tnum", late ? "font-medium text-rose" : dueToday && "font-medium text-warn")}>
+                <CalendarDays className="size-3.5" />
+                {t.dueDate === today ? "Bugun" : formatPretty(t.dueDate, false)}
+                {t.dueTime && (
+                  <>
+                    <Clock className="ml-1 size-3.5" /> {t.dueTime}
+                  </>
+                )}
+              </span>
+            )}
+            {scope === "PRIVATE" && <span className="inline-flex items-center gap-1"><Lock className="size-3.5" /> Shaxsiy</span>}
+            {scope === "SHARED" && <span className="inline-flex items-center gap-1"><Handshake className="size-3.5" /> Umumiy</span>}
+          </span>
+        )}
+      </button>
       {t.assigneeName && (
-        <span className="flex w-12 shrink-0 flex-col items-center gap-0.5">
-          <Avatar name={t.assigneeName} size="md" />
-          <span className="max-w-full truncate text-[10.5px] font-semibold text-muted">{t.assigneeId === meId ? "Siz" : t.assigneeName.split(" ")[0]}</span>
+        <span className="ml-2 flex w-12 shrink-0 flex-col items-center gap-0.5 sm:w-auto sm:max-w-40 sm:flex-row-reverse sm:gap-2">
+          <Avatar name={t.assigneeName} size="sm" tone={tone} />
+          <span className="max-w-full min-w-0 truncate text-xs text-muted sm:text-[13px]">{t.assigneeId === meId ? "Siz" : t.assigneeName.split(" ")[0]}</span>
         </span>
       )}
     </div>

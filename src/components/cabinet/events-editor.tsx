@@ -9,7 +9,7 @@ import type { EventRow } from "@/lib/queries";
 import { coordsFromMapUrl, googleMapUrl, toDateInput, yandexMapUrl } from "@/lib/utils";
 import { EVENT_KINDS } from "@/lib/wedding-data";
 import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input, Select } from "@/components/ui/field";
 import { Map } from "@/components/map/map";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -21,7 +21,7 @@ export function EventsEditor({ weddingId, events, readOnly }: { weddingId: strin
   const [kind, setKind] = useState("fotiha");
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-4">
       {events.map((e, i) => (
         <EventCard
           key={e.id}
@@ -38,28 +38,31 @@ export function EventsEditor({ weddingId, events, readOnly }: { weddingId: strin
       ))}
 
       {readOnly && (
-        <div className="order-first rounded-xl bg-gold-50 px-4 py-3 text-[13px] text-ink-2 ring-1 ring-gold-100">
+        <div role="note" className="order-first rounded-xl bg-line-2 px-4 py-3 text-sm leading-snug text-ink-2">
           Tadbirlarni faqat to‘y egasi va tomon boshliqlari o‘zgartiradi. Siz ko‘rish rejimidasiz.
         </div>
       )}
-      {!readOnly && <Card className="flex flex-col gap-3 border-dashed p-4 sm:flex-row sm:items-center sm:p-5">
-        <div className="flex-1">
-          <div className="text-[14px] font-bold">Yana tadbir qo‘shish</div>
-          <div className="text-[12.5px] text-muted">Fotiha, qiz bazmi, nikoh, kelin salom…</div>
-        </div>
-        <div className="flex gap-2">
-          <div className="w-48">
-            <Select value={kind} onChange={(e) => setKind(e.target.value)}>
-              {EVENT_KINDS.map((k) => (
-                <option key={k.id} value={k.id}>{k.label}</option>
-              ))}
-            </Select>
+      {!readOnly && (
+        <Card className="flex flex-col gap-3 border-dashed p-4 sm:flex-row sm:items-center sm:px-6 sm:py-5">
+          <div className="min-w-0 flex-1">
+            <div className="text-[15px] font-semibold">Yana tadbir qo‘shish</div>
+            <div className="mt-0.5 text-[13px] leading-snug text-muted">Fotiha, qiz bazmi, nikoh, kelin salom…</div>
           </div>
-          <Button onClick={() => start(async () => { await addEvent(weddingId, kind); router.refresh(); })} disabled={pending}>
-            {pending ? <Loader2 className="animate-spin" /> : <Plus />} Qo‘shish
-          </Button>
-        </div>
-      </Card>}
+          <div className="flex gap-2">
+            <div className="min-w-0 flex-1 sm:w-48 sm:flex-none">
+              <Select value={kind} onChange={(e) => setKind(e.target.value)} aria-label="Turi">
+                {EVENT_KINDS.map((k) => (
+                  <option key={k.id} value={k.id}>{k.label}</option>
+                ))}
+              </Select>
+            </div>
+            {/* each event card has its own “Saqlash”; this becomes the main action only when there is nothing to save yet */}
+            <Button variant={events.length ? "secondary" : "primary"} className="shrink-0" onClick={() => start(async () => { await addEvent(weddingId, kind); router.refresh(); })} disabled={pending}>
+              {pending ? <Loader2 className="animate-spin" /> : <Plus />} Qo‘shish
+            </Button>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }
@@ -137,22 +140,21 @@ function EventCard({
     });
 
   return (
-    <Card className="overflow-hidden">
-      <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-6">
-        <span className="grid size-8 place-items-center rounded-lg bg-gold-50 font-display text-[17px] font-bold text-gold-600 ring-1 ring-gold-100">
-          {index + 1}
-        </span>
-        <div className="min-w-0 flex-1 truncate text-[15px] font-bold">{v.title || "Tadbir"}</div>
-        <div className={readOnly ? "hidden" : "flex items-center gap-0.5"}>
+    // no overflow-hidden here: the date and time popovers must be able to extend past the card
+    <Card>
+      <div className="flex min-h-14 items-center gap-3 border-b border-line-2 py-2 pl-4 pr-2 sm:pl-6 sm:pr-4">
+        <span className="grid size-7 shrink-0 place-items-center rounded-full bg-line-2 text-[13px] font-semibold text-ink-2 tnum">{index + 1}</span>
+        <h2 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight">{v.title || "Tadbir"}</h2>
+        <div className={readOnly ? "hidden" : "flex shrink-0 items-center"}>
           <IconBtn disabled={isFirst} onClick={() => onMove(-1)} label="Yuqoriga"><ArrowUp /></IconBtn>
           <IconBtn disabled={isLast} onClick={() => onMove(1)} label="Pastga"><ArrowDown /></IconBtn>
           <IconBtn onClick={onDelete} label="O‘chirish" danger><Trash2 /></IconBtn>
         </div>
       </div>
 
-      <fieldset disabled={readOnly} className="grid min-w-0 grid-cols-1 gap-5 p-4 sm:p-6 lg:grid-cols-[1fr_1.1fr]">
-        <div className="flex flex-col gap-3.5">
-          <div className="grid grid-cols-2 gap-3">
+      <fieldset disabled={readOnly} className="grid min-w-0 grid-cols-1 gap-x-6 gap-y-5 p-4 sm:p-6 lg:grid-cols-[1fr_1.1fr]">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-4">
             <Field label="Turi">
               <Select
                 value={v.kind}
@@ -169,10 +171,11 @@ function EventCard({
             <Field label="Nomi (taklifnomada)">
               <Input value={v.title} onChange={(e) => set({ title: e.target.value })} />
             </Field>
-            <Field label="Sana">
+            {/* a full date with weekday needs the whole row on phones */}
+            <Field label="Sana" className="col-span-2 sm:col-span-1">
               <DatePicker value={v.date ?? ""} onChange={(d) => set({ date: d || null })} />
             </Field>
-            <Field label="Vaqt">
+            <Field label="Vaqt" className="col-span-2 sm:col-span-1">
               <TimePicker value={v.time ?? ""} onChange={(t) => set({ time: t || null })} />
             </Field>
           </div>
@@ -184,17 +187,17 @@ function EventCard({
           </Field>
           <Field label="Yandex yoki Google xarita havolasi" hint="Havolani joylasangiz, nuqta avtomatik aniqlanadi">
             <div className="relative">
-              <Link2 className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" />
+              <Link2 className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
               <Input value={v.mapUrl ?? ""} onChange={(e) => fromLink(e.target.value)} placeholder="https://yandex.uz/maps/…" className="pl-10" />
             </div>
           </Field>
         </div>
 
-        <div className="flex flex-col gap-3">
+        <div className="flex min-w-0 flex-col gap-3">
           <div className="relative">
             <div className="flex gap-2">
-              <div className="relative flex-1">
-                <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-faint" />
+              <div className="relative min-w-0 flex-1">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted" />
                 <Input
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
@@ -208,12 +211,12 @@ function EventCard({
                   className="pl-10"
                 />
               </div>
-              <Button variant="secondary" onClick={search} disabled={searching} type="button">
+              <Button variant="secondary" className="shrink-0" onClick={search} disabled={searching} type="button">
                 {searching ? <Loader2 className="animate-spin" /> : "Izlash"}
               </Button>
             </div>
             {hits.length > 0 && (
-              <ul className="absolute inset-x-0 top-12 z-[500] overflow-hidden rounded-xl border border-line bg-surface shadow-lift">
+              <ul className="absolute inset-x-0 top-full z-20 mt-1.5 overflow-hidden rounded-xl border border-line bg-surface p-1 shadow-lift">
                 {hits.map((h) => (
                   <li key={h.lat + h.lon}>
                     <button
@@ -222,9 +225,9 @@ function EventCard({
                         set({ lat: Number(h.lat), lng: Number(h.lon), address: v.address || h.display_name.split(",").slice(0, 3).join(",") });
                         setHits([]);
                       }}
-                      className="flex w-full items-start gap-2 px-3.5 py-2.5 text-left text-[13px] hover:bg-paper"
+                      className="flex min-h-10 w-full items-start gap-2.5 rounded-lg px-2.5 py-2.5 text-left text-sm leading-snug transition-colors hover:bg-line-2"
                     >
-                      <MapPin className="mt-0.5 size-4 shrink-0 text-gold" />
+                      <MapPin className="mt-0.5 size-4 shrink-0 text-muted" />
                       <span className="line-clamp-2">{h.display_name}</span>
                     </button>
                   </li>
@@ -232,15 +235,16 @@ function EventCard({
               </ul>
             )}
           </div>
-          <div className="relative h-[280px] overflow-hidden rounded-xl ring-1 ring-line lg:h-full lg:min-h-[300px]">
+          {/* `isolate`: the map’s internal layers stay under the search results above */}
+          <div className="relative isolate h-72 overflow-hidden rounded-xl border border-line lg:h-full lg:min-h-80">
             <Map lat={v.lat} lng={v.lng} onPick={readOnly ? undefined : (lat, lng) => set({ lat, lng })} />
           </div>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+          <div className="-my-1.5 flex min-h-10 flex-wrap items-center gap-x-5 text-[13px]">
             {v.lat !== null && v.lng !== null ? (
-              <span className="inline-flex items-center gap-3">
-                <a href={yandexMapUrl(v.lat, v.lng)} target="_blank" className="font-semibold text-brand hover:underline">Yandex’da tekshirish</a>
-                <a href={googleMapUrl(v.lat, v.lng)} target="_blank" className="font-semibold text-brand hover:underline">Google’da tekshirish</a>
-              </span>
+              <>
+                <a href={yandexMapUrl(v.lat, v.lng)} target="_blank" className="inline-flex h-10 items-center font-medium text-brand hover:underline">Yandex’da tekshirish</a>
+                <a href={googleMapUrl(v.lat, v.lng)} target="_blank" className="inline-flex h-10 items-center font-medium text-brand hover:underline">Google’da tekshirish</a>
+              </>
             ) : (
               <span className="text-muted">Nuqta belgilanmagan</span>
             )}
@@ -248,9 +252,9 @@ function EventCard({
         </div>
       </fieldset>
 
-      <div className={readOnly ? "hidden" : "flex items-center justify-end gap-3 border-t border-line bg-paper/60 px-4 py-3 sm:px-6"}>
-        {dirty && <span className="text-[12.5px] font-medium text-gold-600">Saqlanmagan o‘zgarishlar bor</span>}
-        <Button onClick={save} disabled={saving || !dirty} size="sm">
+      <div className={readOnly ? "hidden" : "flex items-center justify-end gap-3 border-t border-line-2 px-4 py-3 sm:px-6"}>
+        {dirty && <span className="min-w-0 text-right text-[13px] font-medium leading-snug text-warn">Saqlanmagan o‘zgarishlar bor</span>}
+        <Button onClick={save} disabled={saving || !dirty} size="sm" className="h-10 shrink-0 px-4">
           {saving ? <Loader2 className="animate-spin" /> : <Check />} Saqlash
         </Button>
       </div>
@@ -266,7 +270,7 @@ function IconBtn({ children, onClick, label, disabled, danger }: { children: Rea
       disabled={disabled}
       aria-label={label}
       title={label}
-      className={`grid size-8 place-items-center rounded-lg text-muted transition disabled:opacity-30 [&_svg]:size-4 ${danger ? "hover:bg-rose-50 hover:text-rose" : "hover:bg-line-2 hover:text-ink"}`}
+      className={buttonClass("ghost", "icon", danger ? "text-muted hover:bg-rose-50 hover:text-rose" : "text-muted")}
     >
       {children}
     </button>

@@ -2,6 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ExternalLink } from "lucide-react";
 import { db } from "@/lib/db";
+import { ButtonLink } from "@/components/ui/button";
+import { PageTitle } from "@/components/ui/card";
 import { VendorForm, type VendorFormValue } from "@/components/admin/vendor-form";
 
 export default async function AdminVendorPage({ params }: PageProps<"/admin/xizmatlar/[id]">) {
@@ -54,21 +56,23 @@ export default async function AdminVendorPage({ params }: PageProps<"/admin/xizm
       };
 
   return (
-    <>
-      <div className="mb-6 flex items-end justify-between gap-4">
-        <div>
-          <Link href="/admin/xizmatlar?tab=hammasi" className="inline-flex items-center gap-1 text-[13px] font-semibold text-muted hover:text-ink">
+    <div className="max-w-6xl">
+      <PageTitle
+        eyebrow={
+          <Link href="/admin/xizmatlar?tab=hammasi" className="-my-2 inline-flex items-center gap-1 py-2 transition-colors hover:text-ink">
             <ChevronLeft className="size-4" /> Xizmatlar
           </Link>
-          <h1 className="mt-2 font-display text-[36px] font-semibold leading-none tracking-tight">{isNew ? "Yangi xizmat" : v!.name}</h1>
-        </div>
-        {v && (
-          <Link href={`/xizmatlar/${v.slug}`} target="_blank" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-brand hover:underline">
-            Saytda ko‘rish <ExternalLink className="size-3.5" />
-          </Link>
-        )}
-      </div>
+        }
+        title={isNew ? "Yangi xizmat" : v!.name}
+        action={
+          v && (
+            <ButtonLink href={`/xizmatlar/${v.slug}`} target="_blank" variant="secondary" size="sm">
+              Saytda ko‘rish <ExternalLink />
+            </ButtonLink>
+          )
+        }
+      />
       <VendorForm id={isNew ? null : id} initial={initial} />
-    </>
+    </div>
   );
 }

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getWeddingFull, siteUrl } from "@/lib/queries";
 import { GuestsBoard } from "@/components/cabinet/guests-board";
 import { GuestList } from "@/components/cabinet/guest-list";
+import { PageTitle } from "@/components/ui/card";
 
 export const metadata = { title: "Mehmonlar" };
 
@@ -18,11 +19,8 @@ export default async function GuestsPage({ params }: PageProps<"/kabinet/[id]/me
   const byId = new Map(rsvps.map((r) => [r.id, r]));
   return (
     <>
-      <div className="mb-5">
-        <h2 className="font-display text-[30px] font-semibold leading-tight tracking-tight">Mehmonlar</h2>
-        <p className="mt-1 max-w-2xl text-[14px] text-muted">Mehmonlarga ismi bilan taklifnoma yuboring, kim ochgani va kim kelishini kuzating.</p>
-      </div>
-      <div className="flex flex-col gap-8">
+      <PageTitle title="Mehmonlar" description="Mehmonlarga ismi bilan taklifnoma yuboring, kim ochgani va kim kelishini kuzating." />
+      <div className="flex flex-col gap-10">
         <GuestList
           weddingId={id}
           url={`${siteUrl()}/t/${w.slug}`}
@@ -44,10 +42,10 @@ export default async function GuestsPage({ params }: PageProps<"/kabinet/[id]/me
             };
           })}
         />
-        <div>
-          <h3 className="mb-3 text-[18px] font-bold">Kelgan javoblar va to‘yona</h3>
+        <section>
+          <h2 className="mb-4 text-lg font-semibold tracking-tight">Kelgan javoblar va to‘yona</h2>
           <GuestsBoard w={w} canSeeGifts={can.seeGifts(member)} canManage={can.manageWedding(member)} />
-        </div>
+        </section>
       </div>
     </>
   );

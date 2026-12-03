@@ -64,10 +64,10 @@ export function TimePicker({
           <button
             type="button"
             onClick={() => setOpen(!open)}
-            className={cn(inputClass, "flex items-center gap-2.5 text-left", compact && "h-9 rounded-lg px-2.5 text-[13px]", open && "border-brand shadow-ring")}
+            className={cn(inputClass, "flex items-center gap-2.5 text-left", compact && "h-9 rounded-lg px-2.5 text-[13px] sm:text-[13px]", open && "border-brand shadow-ring")}
           >
-            <Clock className={cn("shrink-0 text-gold", compact ? "size-3.5" : "size-[18px]")} />
-            <span className={cn("flex-1 tnum", current ? "font-semibold" : "text-faint")}>{current || placeholder}</span>
+            <Clock className={cn("shrink-0 text-muted", compact ? "size-3.5" : "size-[18px]")} />
+            <span className={cn("flex-1 tnum", current ? "font-medium" : "text-faint")}>{current || placeholder}</span>
             {current && (
               <span
                 role="button"
@@ -96,8 +96,8 @@ export function TimePicker({
               setOpen(false);
             }}
             className={cn(
-              "rounded-full px-2.5 py-1 text-[11.5px] font-bold tnum transition",
-              current === p.t ? "bg-brand text-white" : "bg-line-2 text-ink-2 hover:bg-brand-50 hover:text-brand",
+              "rounded-full px-2.5 py-1 text-xs font-semibold tnum transition",
+              current === p.t ? "bg-brand text-white" : "bg-line-2 text-ink-2 hover:bg-line",
             )}
           >
             {p.t}
@@ -106,7 +106,7 @@ export function TimePicker({
       </div>
       <div className="grid grid-cols-2 gap-2">
         <div>
-          <div className="mb-1 text-center text-[10.5px] font-bold uppercase tracking-wider text-faint">Soat</div>
+          <div className="mb-1 text-center text-xs font-medium text-muted">Soat</div>
           <div ref={hRef} className="relative h-48 overflow-y-auto overscroll-contain rounded-xl bg-paper p-1 [scrollbar-width:thin]">
             {HOURS.map((x) => (
               <button
@@ -114,7 +114,7 @@ export function TimePicker({
                 data-h={x}
                 type="button"
                 onClick={() => set(`${x}:${m || "00"}`)}
-                className={cn("block h-8 w-full rounded-lg text-[14px] font-semibold tnum transition", x === h ? "bg-brand text-white" : "hover:bg-surface")}
+                className={cn("block h-8 w-full rounded-lg text-sm font-medium tnum transition", x === h ? "bg-brand font-semibold text-white" : "hover:bg-surface")}
               >
                 {x}
               </button>
@@ -122,7 +122,7 @@ export function TimePicker({
           </div>
         </div>
         <div>
-          <div className="mb-1 text-center text-[10.5px] font-bold uppercase tracking-wider text-faint">Daqiqa</div>
+          <div className="mb-1 text-center text-xs font-medium text-muted">Daqiqa</div>
           <div className="grid h-48 grid-cols-3 content-center gap-1 rounded-xl bg-paper p-1">
             {MINUTES.map((x) => (
               <button
@@ -132,7 +132,7 @@ export function TimePicker({
                   set(`${h || "18"}:${x}`);
                   setOpen(false);
                 }}
-                className={cn("h-8 rounded-lg text-[13.5px] font-semibold tnum transition", x === m ? "bg-brand text-white" : "hover:bg-surface")}
+                className={cn("h-8 rounded-lg text-sm font-medium tnum transition", x === m ? "bg-brand font-semibold text-white" : "hover:bg-surface")}
               >
                 {x}
               </button>

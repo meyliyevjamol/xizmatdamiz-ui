@@ -60,14 +60,14 @@ export function TelegramLogin({ next }: { next?: string }) {
         type="button"
         onClick={start}
         disabled={starting}
-        className="flex h-13 w-full items-center justify-center gap-2.5 rounded-xl bg-[#2aabee] text-[15px] font-bold text-white shadow-[0_4px_14px_-4px_rgb(42_171_238/0.6)] transition hover:brightness-105 active:scale-[0.98] disabled:opacity-70"
+        className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full bg-[#229ed9] text-[15px] font-semibold text-white transition-colors hover:bg-[#1c8dc4] active:scale-[0.98] disabled:opacity-60"
       >
         {starting ? <Loader2 className="size-5 animate-spin" /> : <TelegramIcon />}
         Telegram orqali kirish
       </button>
       {token && (
-        <div className="flex items-center gap-2 rounded-xl bg-[#2aabee]/8 px-3.5 py-2.5 text-[12.5px] text-ink-2 ring-1 ring-[#2aabee]/20">
-          <Loader2 className="size-4 shrink-0 animate-spin text-[#2aabee]" />
+        <div role="status" className="flex items-center gap-2 rounded-xl bg-line-2 px-3.5 py-2.5 text-[13px] text-ink-2">
+          <Loader2 className="size-4 shrink-0 animate-spin text-[#229ed9]" />
           Botda <b>“Start”</b> ni bosing — sahifa o‘zi ochiladi.
         </div>
       )}

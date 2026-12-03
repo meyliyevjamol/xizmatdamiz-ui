@@ -28,11 +28,11 @@ export type LevelId = (typeof LEVELS)[number]["id"];
 export const USD_RATE = 12_900; // so‘m / $ — taxminiy
 
 export const CALC_CATS = [
-  { id: "toyxona", label: "To‘yxona va menyu", color: "#17463e" },
-  { id: "osh", label: "Nahorgi osh", color: "#b89352" },
-  { id: "media", label: "San’atkor va media", color: "#8b3a3a" },
-  { id: "libos", label: "Libos va dekor", color: "#7a5b8c" },
-  { id: "boshqa", label: "Sep, uzuk va boshqalar", color: "#9a9187" },
+  { id: "toyxona", label: "To‘yxona va menyu", color: "#0b5d4b" },
+  { id: "osh", label: "Nahorgi osh", color: "#e2a336" },
+  { id: "media", label: "San’atkor va media", color: "#d0506a" },
+  { id: "libos", label: "Libos va dekor", color: "#6a63d6" },
+  { id: "boshqa", label: "Sep, uzuk va boshqalar", color: "#b4bab7" },
 ] as const;
 export type CalcCat = (typeof CALC_CATS)[number]["id"];
 

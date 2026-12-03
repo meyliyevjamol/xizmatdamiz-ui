@@ -71,11 +71,11 @@ export function Popover({
         <div
           ref={panel}
           className={cn(
-            "z-[1000] rounded-2xl border border-line bg-surface p-3 shadow-[0_24px_60px_-20px_rgb(29_26_22/0.35)] animate-fade-up",
+            "z-[1000] animate-fade-in rounded-xl border border-line bg-surface p-3 shadow-lift",
             inline ? "mt-2 w-full max-w-[340px]" : cn("absolute", up ? "bottom-full mb-2" : "top-full mt-2", align === "end" ? "right-0" : "left-0"),
             !inline && panelClassName,
           )}
-          style={{ animationDuration: "0.18s", translate: inline || !dx ? undefined : `${dx}px 0`, maxWidth: inline ? undefined : "calc(100vw - 16px)" }}
+          style={{ translate: inline || !dx ? undefined : `${dx}px 0`, maxWidth: inline ? undefined : "calc(100vw - 16px)" }}
         >
           {children}
         </div>

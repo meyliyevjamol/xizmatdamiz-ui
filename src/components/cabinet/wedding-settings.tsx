@@ -90,8 +90,8 @@ export function WeddingSettings({
           </Field>
         </div>
       </div>
-{canEditInfo && <RegionDistrict big={false} region={v.region} district={v.district} onChange={(x) => setV({ ...v, ...x })} />}
-      <div className="flex items-center justify-between gap-3">
+      {canEditInfo && <RegionDistrict big={false} region={v.region} district={v.district} onChange={(x) => setV({ ...v, ...x })} />}
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line-2 pt-4">
         {canDelete ? (
           <Button
             variant="danger"

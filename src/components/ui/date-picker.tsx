@@ -95,11 +95,11 @@ export function DatePicker({
             className={cn(
               inputClass,
               "flex items-center gap-2.5 text-left",
-              compact && "h-9 rounded-lg px-2.5 text-[13px]",
+              compact && "h-9 rounded-lg px-2.5 text-[13px] sm:text-[13px]",
               open && "border-brand shadow-ring",
             )}
           >
-            <CalendarDays className={cn("shrink-0 text-gold", compact ? "size-3.5" : "size-[18px]")} />
+            <CalendarDays className={cn("shrink-0 text-muted", compact ? "size-3.5" : "size-[18px]")} />
             <span className={cn("min-w-0 flex-1 truncate", !current && "text-faint")}>
               {current ? formatPretty(current, !compact) : placeholder}
             </span>
@@ -125,7 +125,7 @@ export function DatePicker({
         <button type="button" onClick={() => (mode === "days" ? shift(-1) : setView((v) => ({ ...v, y: v.y - 1 })))} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-line-2 hover:text-ink" aria-label="Oldingi">
           <ChevronLeft className="size-4" />
         </button>
-        <button type="button" onClick={() => setMode(mode === "days" ? "months" : "days")} className="rounded-lg px-3 py-1 text-[14px] font-bold capitalize hover:bg-line-2">
+        <button type="button" onClick={() => setMode(mode === "days" ? "months" : "days")} className="rounded-lg px-3 py-1 text-sm font-semibold capitalize hover:bg-line-2">
           {mode === "days" ? `${MONTHS[view.m]} ${view.y}` : view.y}
         </button>
         <button type="button" onClick={() => (mode === "days" ? shift(1) : setView((v) => ({ ...v, y: v.y + 1 })))} className="grid size-8 place-items-center rounded-lg text-muted hover:bg-line-2 hover:text-ink" aria-label="Keyingi">
@@ -144,7 +144,7 @@ export function DatePicker({
                 setView((v) => ({ ...v, m: i }));
                 setMode("days");
               }}
-              className={cn("h-10 rounded-lg text-[13px] font-semibold capitalize transition", view.m === i ? "bg-brand text-white" : "hover:bg-line-2")}
+              className={cn("h-10 rounded-lg text-[13px] font-medium capitalize transition", view.m === i ? "bg-brand text-white" : "hover:bg-line-2")}
             >
               {mn.slice(0, 3)}
             </button>
@@ -152,9 +152,9 @@ export function DatePicker({
         </div>
       )}
         <div className={cn(mode === "months" && "invisible")} aria-hidden={mode === "months"}>
-          <div className="grid grid-cols-7 text-center text-[11px] font-bold uppercase text-faint">
+          <div className="grid grid-cols-7 text-center text-xs font-medium text-faint">
             {WD.map((d, i) => (
-              <span key={d} className={cn("py-1.5", i >= 5 && "text-gold")}>{d}</span>
+              <span key={d} className={cn("py-1.5", i >= 5 && "text-rose/70")}>{d}</span>
             ))}
           </div>
           <div className="grid grid-cols-7 gap-0.5">
@@ -176,9 +176,9 @@ export function DatePicker({
                   }}
                   title={isBusy ? "Band" : undefined}
                   className={cn(
-                    "relative grid h-9 place-items-center rounded-lg text-[13.5px] font-semibold tnum transition",
-                    isSel ? "bg-brand text-white shadow-[0_4px_10px_-4px_rgb(23_70_62/0.6)]" : "hover:bg-brand-50 hover:text-brand",
-                    isToday && !isSel && "ring-1 ring-inset ring-gold text-gold-600",
+                    "relative grid h-9 place-items-center rounded-lg text-sm font-medium tnum transition",
+                    isSel ? "bg-brand font-semibold text-white" : "hover:bg-line-2",
+                    isToday && !isSel && "font-semibold text-brand ring-1 ring-inset ring-brand/40",
                     disabled && "cursor-not-allowed text-faint/60 hover:bg-transparent hover:text-faint/60",
                     isBusy && "line-through decoration-rose/70",
                   )}
@@ -198,16 +198,16 @@ export function DatePicker({
             set(todayIso);
             setOpen(false);
           }}
-          className="rounded-lg px-2.5 py-1.5 text-[12.5px] font-bold text-brand hover:bg-brand-50"
+          className="rounded-lg px-2.5 py-1.5 text-[13px] font-semibold text-brand hover:bg-brand-50"
         >
           Bugun
         </button>
         {busy && busy.size > 0 && (
-          <span className="flex items-center gap-1.5 text-[11.5px] text-muted">
+          <span className="flex items-center gap-1.5 text-xs text-muted">
             <span className="text-faint line-through decoration-rose">12</span> — band
           </span>
         )}
-        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-2.5 py-1.5 text-[12.5px] font-semibold text-muted hover:bg-line-2">
+        <button type="button" onClick={() => setOpen(false)} className="rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-muted hover:bg-line-2">
           Yopish
         </button>
       </div>

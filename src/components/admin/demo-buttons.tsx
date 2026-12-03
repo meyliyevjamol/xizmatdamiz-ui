@@ -11,40 +11,43 @@ export function DemoButtons({ demoCount }: { demoCount: number }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-dashed border-line bg-surface/60 p-3 text-[13px]">
-      <Database className="ml-1 size-4 text-gold" />
-      <span className="mr-auto text-muted">Namuna xizmatlar: <b className="text-ink">{demoCount}</b> ta. Haqiqiy xizmatlar ko‘paygach o‘chirib tashlang.</span>
-      <Button
-        size="sm"
-        variant="secondary"
-        disabled={pending}
-        onClick={() =>
-          start(async () => {
-            const r = await seedDemoVendors();
-            toast.success(`${r.created} ta namuna qo‘shildi`);
-            router.refresh();
-          })
-        }
-      >
-        {pending ? <Loader2 className="animate-spin" /> : <Database />} Namunalarni yuklash
-      </Button>
-      {demoCount > 0 && (
+    <div className="flex flex-col gap-3 rounded-2xl border border-dashed border-line px-4 py-3.5 lg:flex-row lg:items-center">
+      <p className="min-w-0 flex-1 text-[13px] leading-snug text-muted">
+        Namuna xizmatlar: <span className="font-semibold text-ink tnum">{demoCount}</span> ta. Haqiqiy xizmatlar ko‘paygach o‘chirib tashlang.
+      </p>
+      <div className="flex flex-wrap gap-2">
         <Button
           size="sm"
-          variant="danger"
+          variant="secondary"
           disabled={pending}
           onClick={() =>
-            confirm("Barcha namuna xizmatlar o‘chirilsinmi?") &&
             start(async () => {
-              const r = await removeDemoVendors();
-              toast.success(`${r.deleted} ta o‘chirildi`);
+              const r = await seedDemoVendors();
+              toast.success(`${r.created} ta namuna qo‘shildi`);
               router.refresh();
             })
           }
         >
-          <Trash2 /> Namunalarni o‘chirish
+          {pending ? <Loader2 className="animate-spin" /> : <Database />} Namunalarni yuklash
         </Button>
-      )}
+        {demoCount > 0 && (
+          <Button
+            size="sm"
+            variant="danger"
+            disabled={pending}
+            onClick={() =>
+              confirm("Barcha namuna xizmatlar o‘chirilsinmi?") &&
+              start(async () => {
+                const r = await removeDemoVendors();
+                toast.success(`${r.deleted} ta o‘chirildi`);
+                router.refresh();
+              })
+            }
+          >
+            <Trash2 /> Namunalarni o‘chirish
+          </Button>
+        )}
+      </div>
     </div>
   );
 }

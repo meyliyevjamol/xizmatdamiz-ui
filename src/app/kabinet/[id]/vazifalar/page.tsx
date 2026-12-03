@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { can, canModifyItem, requireMember, taskWhere } from "@/lib/access";
 import { getMembers } from "@/lib/queries";
 import { TasksBoard } from "@/components/cabinet/tasks-board";
+import { PageTitle } from "@/components/ui/card";
 
 export const metadata = { title: "Vazifalar" };
 
@@ -19,12 +20,7 @@ export default async function TasksPage({ params }: PageProps<"/kabinet/[id]/vaz
 
   return (
     <>
-      <div className="mx-auto mb-4 max-w-5xl">
-        <h2 className="font-display text-[30px] font-semibold leading-tight tracking-tight">Vazifalar</h2>
-        <p className="mt-1 max-w-3xl text-[14px] text-muted">
-          Kim nima qiladi va qachongacha — hammasi bir joyda.
-        </p>
-      </div>
+      <PageTitle title="Vazifalar" description="Kim nima qiladi va qachongacha — hammasi bir joyda." />
       <TasksBoard
         weddingId={id}
         meId={member.userId}

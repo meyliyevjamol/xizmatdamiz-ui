@@ -11,7 +11,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/kirish">) 
   return (
     <AuthShell title="Xush kelibsiz" description="Davom etish uchun hisobingizga kiring.">
       {eskirgan && (
-        <div className="mb-4 rounded-xl bg-gold-50 px-4 py-3 text-[14px] text-ink-2 ring-1 ring-gold-100">Bot havolasi eskirgan. “Telegram orqali kirish” tugmasini bosing — bir bosishda kirasiz.</div>
+        <div className="mb-4 rounded-xl bg-warn-50 px-3.5 py-2.5 text-sm text-ink-2">Bot havolasi eskirgan. “Telegram orqali kirish” tugmasini bosing — bir bosishda kirasiz.</div>
       )}
       <AuthForm mode="login" next={typeof next === "string" ? next : undefined} />
     </AuthShell>

@@ -3,20 +3,23 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, Check, ChevronDown, Copy, Eye, Gift, ImageDown, ImagePlus, Loader2, Palette, PenLine, Send, Share2, Type } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, Copy, Eye, FileText, Gift, Image as ImageIcon, ImageDown, ImagePlus, Loader2, Palette, PenLine, Send, Share2, Smartphone, Type } from "lucide-react";
 import { toast } from "sonner";
 import { saveInvitation, updateSlug, type InvitationInput } from "@/app/actions/wedding";
 import type { CardData } from "@/components/invitation/types";
 import { InvitationCard } from "@/components/invitation/card";
 import { InvitationPage } from "@/components/invitation/invitation-page";
 import { THEME_LIST, getTheme } from "@/components/invitation/templates";
-import { MusicPicker, PhotoPicker, TextPanel } from "@/components/invitation/pickers";
-import { FONTS } from "@/components/invitation/fonts";
-import { Button } from "@/components/ui/button";
+import { FontGrid, MusicPicker, PhotoPicker, TextPanel } from "@/components/invitation/pickers";
+import { Button, ButtonLink } from "@/components/ui/button";
+import { Badge, Card } from "@/components/ui/card";
 import { Field, Input, Switch } from "@/components/ui/field";
 import { Sheet } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
 
+/** Telegram’s own blue — only on buttons that open Telegram. */
+const TG_BUTTON =
+  "flex h-12 items-center justify-center gap-2 rounded-full bg-[#229ed9] px-6 text-[15px] font-semibold text-white transition-colors hover:bg-[#1c8dc4] active:scale-[0.98]";
 
 type Tab = "design" | "font" | "media" | "text" | "gift";
 const TABS: { id: Tab; label: string; icon: typeof Palette }[] = [
@@ -135,7 +138,7 @@ export function InvitationEditor({
       const j = (await r.json().catch(() => ({}))) as { error?: string };
       if (!r.ok) throw new Error(j.error ?? "Xatolik");
       setTgOpen(false);
-      toast.success("Yuborildi! Telegram'da botni oching 📩");
+      toast.success("Yuborildi! Telegram'da botni oching");
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Yuborib bo‘lmadi");
     } finally {
@@ -144,308 +147,296 @@ export function InvitationEditor({
   };
 
   return (
-    <div className="mx-auto grid max-w-5xl grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
-      <div className="flex min-w-0 flex-col gap-4">
-        {/* Status */}
-        <div className="flex items-center justify-between gap-3">
-          <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-bold", v.isPublished ? "bg-ok-50 text-ok" : "bg-line-2 text-muted")}>
-            <span className={cn("size-2 rounded-full", v.isPublished ? "bg-ok" : "bg-faint")} />
+    <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_auto_1fr] lg:gap-x-8 xl:grid-cols-[minmax(0,1fr)_400px]">
+      {/* 1 · Status, notices and (below desktop) the card itself */}
+      <div className="flex min-w-0 flex-col gap-4 lg:col-start-1">
+        <div className="flex min-h-7 items-center justify-between gap-3">
+          <Badge tone={v.isPublished ? "ok" : "neutral"} className="gap-1.5 px-2.5 py-1 text-[13px]">
+            <span className={cn("size-1.5 rounded-full", v.isPublished ? "bg-ok" : "bg-faint")} />
             {v.isPublished ? "E’lon qilingan" : "Qoralama"}
-          </span>
-          <span className="text-[13px] text-muted">
+          </Badge>
+          <span role="status" className="text-[13px] text-muted">
             {status === "saving" ? (
-              <span className="inline-flex items-center gap-1"><Loader2 className="size-3.5 animate-spin" /> Saqlanmoqda…</span>
+              <span className="inline-flex items-center gap-1.5"><Loader2 className="size-3.5 animate-spin" /> Saqlanmoqda…</span>
             ) : status === "saved" ? (
-              <span className="inline-flex items-center gap-1 text-ok"><Check className="size-3.5" /> Saqlandi</span>
+              <span className="inline-flex items-center gap-1.5 text-ok"><Check className="size-3.5" /> Saqlandi</span>
             ) : null}
           </span>
         </div>
 
-        <button
-          onClick={() => setTgOpen(true)}
-          className="flex h-14 items-center justify-center gap-2.5 rounded-2xl bg-[#2aabee] text-[16px] font-bold text-white shadow-[0_10px_24px_-12px_#2aabee] transition active:scale-[0.99]"
-        >
-          <Send className="size-5" /> Telegram&apos;ga yuborish · PDF yoki PNG
-        </button>
+        {readOnly && (
+          <div role="note" className="rounded-xl bg-line-2 px-4 py-3 text-sm leading-snug text-ink-2">
+            Taklifnomani faqat to‘y egasi va tomon boshliqlari o‘zgartiradi.
+          </div>
+        )}
 
         {(missingDate || missingPlace) && (
-          <Link href={missingDate ? `/kabinet/${weddingId}#sozlamalar` : `/kabinet/${weddingId}/tadbirlar`}>
-            <div className="flex items-center gap-3 rounded-2xl bg-gold-50 p-3.5 ring-1 ring-gold-100">
-              <AlertCircle className="size-5 shrink-0 text-gold" />
-              <div className="min-w-0 flex-1 text-[14px]">
-                <b>{missingDate ? "To‘y sanasi kiritilmagan" : "To‘y manzili kiritilmagan"}</b>
-              </div>
-              <span className="shrink-0 text-[14px] font-bold text-brand">Kiritish →</span>
-            </div>
+          <Link
+            href={missingDate ? `/kabinet/${weddingId}#sozlamalar` : `/kabinet/${weddingId}/tadbirlar`}
+            className="flex min-h-12 items-center gap-3 rounded-xl bg-warn-50 px-3.5 py-2.5 text-sm"
+          >
+            <AlertCircle className="size-5 shrink-0 text-warn" />
+            <span className="min-w-0 flex-1 font-medium text-ink">{missingDate ? "To‘y sanasi kiritilmagan" : "To‘y manzili kiritilmagan"}</span>
+            <span className="shrink-0 font-semibold text-brand">Kiritish →</span>
           </Link>
         )}
 
-        {/* Big preview */}
-        <div className="mx-auto w-full max-w-[270px] sm:max-w-[300px]">
-          <div className="overflow-hidden rounded-2xl shadow-[0_24px_50px_-20px_rgb(29_26_22/0.45)] ring-1 ring-line">
+        {/* Card preview. Desktop shows the live page in the right column instead. */}
+        <div className="rounded-2xl bg-line-2 px-4 pb-2 pt-5 lg:hidden">
+          <div className="mx-auto w-full max-w-60 overflow-hidden rounded-xl shadow-lift ring-1 ring-ink/5">
             <InvitationCard data={data} template={v.templateId} side="front" ratio={148 / 210} />
           </div>
-          <a href={`/t/${slug}`} target="_blank" className="mt-2.5 flex items-center justify-center gap-1.5 text-[14px] font-bold text-brand">
+          <a href={`/t/${slug}`} target="_blank" className="mx-auto mt-2 flex h-10 w-fit items-center gap-1.5 px-3 text-sm font-semibold text-brand hover:underline">
             <Eye className="size-4" /> To‘liq ko‘rish
           </a>
         </div>
-
-        {/* Tabs */}
-        {!readOnly && (
-          <>
-            <div className="grid grid-cols-5 gap-1 rounded-2xl bg-line-2 p-1">
-              {TABS.map((t) => (
-                <button
-                  key={t.id}
-                  onClick={() => setTab(t.id)}
-                  className={cn("flex h-14 flex-col items-center justify-center gap-0.5 rounded-xl text-[12.5px] font-bold transition", tab === t.id ? "bg-surface text-brand shadow-soft" : "text-muted")}
-                >
-                  <t.icon className="size-5" />
-                  {t.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="min-h-[200px]">
-              {tab === "design" && (
-                <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-                  {THEME_LIST.map((t) => (
-                    <button
-                      key={t.id}
-                      onClick={() => set({ templateId: t.id }, true)}
-                      className={cn("overflow-hidden rounded-xl text-left ring-1 transition active:scale-[0.97]", v.templateId === t.id ? "ring-[3px] ring-brand" : "ring-line")}
-                    >
-                      <InvitationCard data={data} template={t.id} side="front" ratio={148 / 210} />
-                      <div className="flex items-center justify-between gap-1 bg-surface px-2 py-1.5 text-[12.5px] font-bold">
-                        <span className="truncate">{t.name}</span>
-                        {v.templateId === t.id && <Check className="size-3.5 shrink-0 text-brand" />}
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {tab === "font" && (
-                <div className="grid grid-cols-2 gap-2.5">
-                  <FontBtn active={v.fontId === "auto"} onClick={() => set({ fontId: "auto" }, true)} label="Shablonga mos" bg={theme.bg} ink={theme.ink}>
-                    <span className="text-[13px] font-semibold opacity-70">avtomatik</span>
-                  </FontBtn>
-                  {FONTS.map((f) => (
-                    <FontBtn key={f.id} active={v.fontId === f.id} onClick={() => set({ fontId: f.id }, true)} label={f.label} bg={theme.bg} ink={theme.ink}>
-                      <span
-                        style={{
-                          fontFamily: f.css,
-                          fontSize: (f.style === "script" ? 25 : f.style === "serif" ? 21 : 15) * f.scale,
-                          textTransform: f.style === "caps" || f.style === "sans" ? "uppercase" : undefined,
-                          letterSpacing: f.style === "caps" || f.style === "sans" ? "0.08em" : undefined,
-                          fontWeight: f.style === "sans" ? 600 : undefined,
-                        }}
-                        className="block max-w-full truncate leading-tight"
-                      >
-                        {card.groomName} & {card.brideName}
-                      </span>
-                    </FontBtn>
-                  ))}
-                </div>
-              )}
-
-              {tab === "media" && (
-                <div className="flex flex-col gap-5">
-                  <PhotoPicker value={v.photoUrl} onChange={(u) => set({ photoUrl: u }, true)} />
-                  <MusicPicker value={v.musicTrack} onChange={(m) => set({ musicTrack: m }, true)} />
-                </div>
-              )}
-
-{tab === "text" && (                <TextPanel headline={v.headline} message={v.message} hosts={v.hosts} groom={card.groomName} bride={card.brideName} onChange={(p) => set(p)} />              )}
-
-              {tab === "gift" && (
-                <div className="flex flex-col gap-4">
-                  <Switch checked={v.showGifts} onChange={(x) => set({ showGifts: x }, true)} label="To‘yona bo‘limini ko‘rsatish" description="Pul to‘g‘ridan-to‘g‘ri kartangizga tushadi" />
-                  {v.showGifts && (
-                    <>
-                      <Field label="Karta raqami (Uzcard / Humo)">
-                        <Input
-                          value={v.giftCardNumber ?? ""}
-                          onChange={(e) => set({ giftCardNumber: e.target.value.replace(/[^\d]/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ") })}
-                          inputMode="numeric"
-                          placeholder="8600 1234 5678 9012"
-                          className="h-12 text-[17px] tnum"
-                        />
-                      </Field>
-                      <Field label="Karta egasi">
-                        <Input value={v.giftCardHolder ?? ""} onChange={(e) => set({ giftCardHolder: e.target.value })} placeholder="AZIZ KARIMOV" className="h-12 text-[15px]" />
-                      </Field>
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
-          </>
-        )}
-
-        {/* Publish */}
-        {!readOnly ? (
-          v.isPublished ? (
-            <div className="flex flex-col gap-1">
-              <Button size="lg" className="h-14 text-[16px]" onClick={() => setShareOpen(true)}>
-                <Share2 /> Mehmonlarga yuborish
-              </Button>
-              <button onClick={() => set({ isPublished: false }, true)} className="py-2 text-[13.5px] font-semibold text-muted">
-                Vaqtincha yashirish
-              </button>
-            </div>
-          ) : (
-            <Button size="lg" className="h-14 text-[16px]" onClick={publish} disabled={pending}>
-              {pending ? <Loader2 className="animate-spin" /> : <Send />} E’lon qilish va yuborish
-            </Button>
-          )
-        ) : (
-          <div className="rounded-xl bg-gold-50 px-4 py-3 text-[14px] text-ink-2 ring-1 ring-gold-100">Taklifnomani faqat to‘y egasi va tomon boshliqlari o‘zgartiradi.</div>
-        )}
-
-        {!readOnly && (
-          <details className="group rounded-2xl border border-line bg-surface [&_summary::-webkit-details-marker]:hidden">
-            <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3.5 text-[14.5px] font-semibold text-muted">
-              Qo‘shimcha sozlamalar
-              <ChevronDown className="size-5 transition group-open:rotate-180" />
-            </summary>
-            <div className="flex flex-col gap-5 border-t border-line p-4">
-              <Switch checked={v.showRsvp} onChange={(x) => set({ showRsvp: x }, true)} label="“Kelasizmi?” formasi" description="Mehmonlar kelish-kelmasligini bildiradi" />
-              <Field label="Click / Payme havolasi">
-                <Input value={v.giftPayLink ?? ""} onChange={(e) => set({ giftPayLink: e.target.value })} placeholder="https://…" />
-              </Field>
-              <Field label="Havola" hint="Qisqa va esda qoladigan bo‘lsin">
-                <div className="flex gap-2">
-                  <div className="flex min-w-0 flex-1 items-center overflow-hidden rounded-xl border border-line bg-surface">
-                    <span className="shrink-0 pl-3 text-[14px] text-faint">…/t/</span>
-                    <input value={slugDraft} onChange={(e) => setSlugDraft(e.target.value)} className="h-11 min-w-0 flex-1 bg-transparent pr-3 text-[15px] font-semibold outline-none" />
-                  </div>
-                  <Button
-                    variant="secondary"
-                    disabled={slugDraft === slug}
-                    onClick={() =>
-                      start(async () => {
-                        const r = await updateSlug(weddingId, slugDraft);
-                        if (r.error) return void toast.error(r.error);
-                        setSlug(r.slug!);
-                        setSlugDraft(r.slug!);
-                        toast.success("Havola yangilandi");
-                      })
-                    }
-                  >
-                    Saqlash
-                  </Button>
-                </div>
-              </Field>
-            </div>
-          </details>
-        )}
       </div>
 
-      {/* Desktop phone preview */}
-      <div className="hidden xl:block">
-        <div className="sticky top-24">
-          <div className="rounded-[46px] bg-[#1d1a16] p-[10px] shadow-[0_40px_80px_-30px_rgb(29_26_22/0.5)]">
-            <div className="relative h-[740px] overflow-hidden rounded-[37px] bg-white">
-              <div className="absolute left-1/2 top-2.5 z-20 h-[26px] w-[100px] -translate-x-1/2 rounded-full bg-[#1d1a16]" />
-              <div className="h-full overflow-y-auto overscroll-contain [scrollbar-width:none]">
-                <InvitationPage data={data} template={v.templateId} slug={slug} gifts={v} preview />
-              </div>
+      {/* 2 · Actions and the live preview: right after the card on phones, a sticky column on desktop */}
+      <div className="min-w-0 lg:col-start-2 lg:row-span-3 lg:row-start-1">
+        <div className="flex flex-col gap-4 lg:sticky lg:top-24">
+          <div className="mx-auto flex w-full max-w-md flex-col gap-2 lg:max-w-none">
+            {!readOnly &&
+              (v.isPublished ? (
+                <Button size="xl" onClick={() => setShareOpen(true)}>
+                  <Share2 /> Mehmonlarga yuborish
+                </Button>
+              ) : (
+                <Button size="xl" onClick={publish} disabled={pending}>
+                  {pending ? <Loader2 className="animate-spin" /> : <Send />} E’lon qilish va yuborish
+                </Button>
+              ))}
+            {/* two lines, so the label fits a 360px phone without shrinking */}
+            <Button variant="secondary" size="xl" className="gap-3" onClick={() => setTgOpen(true)}>
+              <Send className="text-[#229ed9]" />
+              <span className="flex flex-col items-start leading-tight">
+                <span className="text-[15px]">Telegram&apos;ga yuborish</span>
+                <span className="text-xs font-normal text-muted">PDF yoki PNG</span>
+              </span>
+            </Button>
+            {!readOnly && v.isPublished && (
+              <Button variant="ghost" size="sm" className="h-10 self-center text-muted" onClick={() => set({ isPublished: false }, true)}>
+                Vaqtincha yashirish
+              </Button>
+            )}
+          </div>
+
+          {/* The online invitation as guests see it; scrolls inside its own frame */}
+          <div className="hidden rounded-2xl bg-line-2 px-4 pb-2 pt-4 lg:block">
+            <div className="no-scrollbar h-[calc(100dvh-24rem)] max-h-180 min-h-80 overflow-y-auto overflow-x-hidden overscroll-contain rounded-xl bg-surface shadow-lift ring-1 ring-ink/5">
+              <InvitationPage data={data} template={v.templateId} slug={slug} gifts={v} preview />
             </div>
+            <a href={`/t/${slug}`} target="_blank" className="mx-auto mt-2 flex h-10 w-fit items-center gap-1.5 px-3 text-sm font-semibold text-brand hover:underline">
+              <Eye className="size-4" /> To‘liq ko‘rish
+            </a>
           </div>
         </div>
       </div>
 
+      {/* 3 · Editor: five tabs, every change is saved by itself */}
+      {!readOnly && (
+        <Card className="min-w-0 lg:col-start-1">
+          <div role="tablist" className="grid grid-cols-5 gap-1 border-b border-line-2 p-1.5">
+            {TABS.map((t) => {
+              const on = tab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={on}
+                  onClick={() => setTab(t.id)}
+                  className={cn(
+                    "flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium transition-colors sm:h-10 sm:flex-row sm:gap-2 sm:rounded-full sm:text-sm",
+                    on ? "bg-ink text-white" : "text-muted hover:bg-line-2 hover:text-ink",
+                  )}
+                >
+                  <t.icon className="size-5 sm:size-4" />
+                  {t.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <div role="tabpanel" className="min-h-52 p-4 sm:p-5">
+            {tab === "design" && (
+              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
+                {THEME_LIST.map((t) => {
+                  const on = v.templateId === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => set({ templateId: t.id }, true)}
+                      aria-pressed={on}
+                      className={cn("overflow-hidden rounded-xl bg-surface text-left transition active:scale-[0.98]", on ? "ring-2 ring-brand" : "ring-1 ring-line hover:ring-faint")}
+                    >
+                      <InvitationCard data={data} template={t.id} side="front" ratio={148 / 210} />
+                      <div className="flex h-9 items-center justify-between gap-1 px-2.5 text-[13px] font-medium">
+                        <span className="truncate">{t.name}</span>
+                        {on && (
+                          <span className="grid size-4 shrink-0 place-items-center rounded-full bg-brand text-white">
+                            <Check className="size-3" strokeWidth={3} />
+                          </span>
+                        )}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {tab === "font" && <FontGrid theme={theme} names={`${card.groomName} & ${card.brideName}`} value={v.fontId} onChange={(id) => set({ fontId: id }, true)} />}
+
+            {tab === "media" && (
+              <div className="flex flex-col gap-5">
+                <PhotoPicker value={v.photoUrl} onChange={(u) => set({ photoUrl: u }, true)} />
+                <div className="h-px bg-line-2" />
+                <MusicPicker value={v.musicTrack} onChange={(m) => set({ musicTrack: m }, true)} />
+              </div>
+            )}
+
+            {tab === "text" && <TextPanel headline={v.headline} message={v.message} hosts={v.hosts} groom={card.groomName} bride={card.brideName} onChange={(p) => set(p)} />}
+
+            {tab === "gift" && (
+              <div className="flex flex-col gap-5">
+                <Switch checked={v.showGifts} onChange={(x) => set({ showGifts: x }, true)} label="To‘yona bo‘limini ko‘rsatish" description="Pul to‘g‘ridan-to‘g‘ri kartangizga tushadi" />
+                {v.showGifts && (
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <Field label="Karta raqami (Uzcard / Humo)">
+                      <Input
+                        value={v.giftCardNumber ?? ""}
+                        onChange={(e) => set({ giftCardNumber: e.target.value.replace(/[^\d]/g, "").slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ") })}
+                        inputMode="numeric"
+                        placeholder="8600 1234 5678 9012"
+                        className="tnum"
+                      />
+                    </Field>
+                    <Field label="Karta egasi">
+                      <Input value={v.giftCardHolder ?? ""} onChange={(e) => set({ giftCardHolder: e.target.value })} placeholder="AZIZ KARIMOV" />
+                    </Field>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </Card>
+      )}
+
+      {/* 4 · Rarely needed settings */}
+      {!readOnly && (
+        <details className="group min-w-0 rounded-2xl border border-line bg-surface lg:col-start-1 lg:self-start [&_summary::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-12 list-none items-center justify-between gap-3 px-4 text-[15px] font-semibold sm:px-5">
+            Qo‘shimcha sozlamalar
+            <ChevronDown className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180" />
+          </summary>
+          <div className="flex flex-col gap-5 border-t border-line-2 p-4 sm:p-5">
+            <Switch checked={v.showRsvp} onChange={(x) => set({ showRsvp: x }, true)} label="“Kelasizmi?” formasi" description="Mehmonlar kelish-kelmasligini bildiradi" />
+            <Field label="Click / Payme havolasi">
+              <Input value={v.giftPayLink ?? ""} onChange={(e) => set({ giftPayLink: e.target.value })} placeholder="https://…" />
+            </Field>
+            <Field label="Havola" hint="Qisqa va esda qoladigan bo‘lsin">
+              <div className="flex gap-2">
+                {/* same look as inputClass, with the fixed “…/t/” prefix inside the field */}
+                <div className="flex h-11 min-w-0 flex-1 items-center rounded-xl border border-line bg-surface transition hover:border-faint focus-within:border-brand focus-within:shadow-ring hover:focus-within:border-brand">
+                  <span className="shrink-0 pl-3.5 text-base text-muted sm:text-[15px]">…/t/</span>
+                  <input value={slugDraft} onChange={(e) => setSlugDraft(e.target.value)} className="h-full min-w-0 flex-1 rounded-r-xl bg-transparent pr-3.5 text-base font-medium text-ink outline-none sm:text-[15px]" />
+                </div>
+                <Button
+                  variant="secondary"
+                  className="shrink-0"
+                  disabled={slugDraft === slug}
+                  onClick={() =>
+                    start(async () => {
+                      const r = await updateSlug(weddingId, slugDraft);
+                      if (r.error) return void toast.error(r.error);
+                      setSlug(r.slug!);
+                      setSlugDraft(r.slug!);
+                      toast.success("Havola yangilandi");
+                    })
+                  }
+                >
+                  Saqlash
+                </Button>
+              </div>
+            </Field>
+          </div>
+        </details>
+      )}
 
       {/* Get file from the bot */}
       <Sheet open={tgOpen} onClose={() => !tgBusy && setTgOpen(false)} title="Telegram'ga yuborish">
-        <div className="flex flex-col gap-3 pb-4">
+        <div className="flex flex-col gap-3 pb-2">
           {hasTelegram ? (
             <>
-              <p className="text-[14.5px] text-ink-2">Qaysi ko‘rinishda kerak? Bot faylni Telegram chatingizga yuboradi.</p>
-              {(
-                [
-                  { id: "pdf", icon: "📄", title: "PDF", desc: "Chop etish uchun · old va orqa tomoni bitta faylda" },
-                  { id: "png", icon: "🖼", title: "PNG rasm", desc: "Old va orqa tomoni · 2 ta rasm" },
-                  { id: "story", icon: "📱", title: "Story rasmi", desc: "Instagram / Telegram story · 1080×1920" },
-                ] as const
-              ).map((o) => (
-                <button
-                  key={o.id}
-                  onClick={() => sendToBot(o.id)}
-                  disabled={!!tgBusy}
-                  className="flex items-center gap-3.5 rounded-2xl border border-line bg-surface p-4 text-left transition active:scale-[0.99] disabled:opacity-60"
-                >
-                  <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-paper text-[24px]">{o.icon}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[16.5px] font-bold">{o.title}</span>
-                    <span className="block text-[13.5px] text-muted">{o.desc}</span>
-                  </span>
-                  {tgBusy === o.id ? <Loader2 className="size-5 animate-spin text-brand" /> : <Send className="size-5 text-[#2aabee]" />}
-                </button>
-              ))}
-              {tgBusy && <p className="text-center text-[13px] text-muted">Tayyorlanmoqda, bir necha soniya…</p>}
+              <p className="text-sm leading-relaxed text-muted">Qaysi ko‘rinishda kerak? Bot faylni Telegram chatingizga yuboradi.</p>
+              <div className="divide-y divide-line-2 overflow-hidden rounded-2xl border border-line">
+                {(
+                  [
+                    { id: "pdf", icon: FileText, title: "PDF", desc: "Chop etish uchun · old va orqa tomoni bitta faylda" },
+                    { id: "png", icon: ImageIcon, title: "PNG rasm", desc: "Old va orqa tomoni · 2 ta rasm" },
+                    { id: "story", icon: Smartphone, title: "Story rasmi", desc: "Instagram / Telegram story · 1080×1920" },
+                  ] as const
+                ).map((o) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    onClick={() => sendToBot(o.id)}
+                    disabled={!!tgBusy}
+                    className="flex w-full items-center gap-3.5 px-4 py-3.5 text-left transition-colors hover:bg-paper disabled:opacity-60"
+                  >
+                    <o.icon className="size-5 shrink-0 text-muted" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-semibold">{o.title}</span>
+                      <span className="block text-[13px] leading-snug text-muted">{o.desc}</span>
+                    </span>
+                    {tgBusy === o.id ? <Loader2 className="size-5 shrink-0 animate-spin text-muted" /> : <Send className="size-5 shrink-0 text-[#229ed9]" />}
+                  </button>
+                ))}
+              </div>
+              {tgBusy && (
+                <p role="status" className="text-center text-[13px] text-muted">
+                  Tayyorlanmoqda, bir necha soniya…
+                </p>
+              )}
             </>
           ) : (
             <>
-              <p className="text-[14.5px] text-ink-2">
-                Hisobingiz hali Telegram bilan bog‘lanmagan. Botni oching va <b>telefon raqamingizni yuboring</b> — keyin shu tugma orqali PDF yoki rasmni bot yuboradi.
+              <p className="text-sm leading-relaxed text-muted">
+                Hisobingiz hali Telegram bilan bog‘lanmagan. Botni oching va <b className="font-semibold text-ink">telefon raqamingizni yuboring</b> — keyin shu tugma orqali PDF yoki rasmni bot yuboradi.
               </p>
-              <a
-                href={`https://t.me/${botUsername}?start=taklifnoma`}
-                target="_blank"
-                className="flex h-14 items-center justify-center gap-2 rounded-xl bg-[#2aabee] text-[16px] font-bold text-white"
-              >
+              <a href={`https://t.me/${botUsername}?start=taklifnoma`} target="_blank" className={TG_BUTTON}>
                 <Send className="size-5" /> Botni ochish
               </a>
             </>
           )}
         </div>
       </Sheet>
+
       {/* Share sheet */}
-      <Sheet open={shareOpen} onClose={() => setShareOpen(false)} title="Taklifnoma tayyor! 🎉">
-        <div className="flex flex-col gap-3 pb-4">
-          <p className="text-[14.5px] text-ink-2">Havolani mehmonlarga yuboring — ular sana, manzil va xaritani ko‘radi, kelishini bildiradi.</p>
-          <div className="flex items-center gap-2 rounded-xl border border-line bg-paper p-1.5 pl-3">
-            <span className="min-w-0 flex-1 truncate text-[14px] font-medium">{url}</span>
-            <Button size="sm" onClick={copy}><Copy /> Nusxa</Button>
+      <Sheet open={shareOpen} onClose={() => setShareOpen(false)} title="Taklifnoma tayyor!">
+        <div className="flex flex-col gap-2.5 pb-2">
+          <p className="text-sm leading-relaxed text-muted">Havolani mehmonlarga yuboring — ular sana, manzil va xaritani ko‘radi, kelishini bildiradi.</p>
+          <div className="mb-1 flex items-center gap-2 rounded-xl border border-line bg-paper py-1.5 pl-3.5 pr-1.5">
+            <span className="min-w-0 flex-1 truncate text-sm font-medium">{url}</span>
+            <Button variant="secondary" size="sm" className="h-10 shrink-0" onClick={copy}>
+              <Copy /> Nusxa
+            </Button>
           </div>
-          <a
-            href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(shareText)}`}
-            target="_blank"
-            className="flex h-14 items-center justify-center gap-2 rounded-xl bg-[#2aabee] text-[16px] font-bold text-white"
-          >
+          <a href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(shareText)}`} target="_blank" className={TG_BUTTON}>
             <Send className="size-5" /> Telegram’da yuborish
           </a>
-          <Link
-            href={`/kabinet/${weddingId}/chop-etish?format=story`}
-            className="flex h-14 items-center justify-center gap-2 rounded-xl text-[16px] font-bold text-white"
-            style={{ background: "linear-gradient(90deg,#f58529,#dd2a7b 50%,#8134af)" }}
-          >
-            <ImageDown className="size-5" /> Instagram story uchun rasm
-          </Link>
-          <button onClick={nativeShare} className="flex h-14 items-center justify-center gap-2 rounded-xl border border-line bg-surface text-[16px] font-bold">
-            <Share2 className="size-5" /> Boshqa ilova orqali
-          </button>
-          <Link href={`/kabinet/${weddingId}/chop-etish`} className="py-2 text-center text-[14.5px] font-semibold text-brand">
+          <ButtonLink href={`/kabinet/${weddingId}/chop-etish?format=story`} variant="secondary" size="lg">
+            <ImageDown /> Instagram story uchun rasm
+          </ButtonLink>
+          <Button variant="secondary" size="lg" onClick={nativeShare}>
+            <Share2 /> Boshqa ilova orqali
+          </Button>
+          <Link href={`/kabinet/${weddingId}/chop-etish`} className="mx-auto flex h-10 items-center px-3 text-sm font-semibold text-brand hover:underline">
             Qog‘ozda chop etish uchun PDF →
           </Link>
         </div>
       </Sheet>
     </div>
-  );
-}
-
-function FontBtn({ active, onClick, label, bg, ink, children }: { active: boolean; onClick: () => void; label: string; bg: string; ink: string; children: React.ReactNode }) {
-  return (
-    <button onClick={onClick} className={cn("flex flex-col overflow-hidden rounded-xl text-left ring-1 transition active:scale-[0.97]", active ? "ring-[3px] ring-brand" : "ring-line")}>
-      <span className="flex h-16 items-center justify-center px-2 text-center" style={{ background: bg, color: ink }}>
-        {children}
-      </span>
-      <span className="flex items-center justify-between bg-surface px-2.5 py-1.5 text-[12.5px] font-bold">
-        {label}
-        {active && <Check className="size-3.5 text-brand" />}
-      </span>
-    </button>
   );
 }

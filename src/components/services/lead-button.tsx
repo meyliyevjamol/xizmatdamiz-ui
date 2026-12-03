@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { CalendarCheck, Loader2, Send } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { requestLead } from "@/app/actions/leads";
 import { Sheet } from "@/components/ui/sheet";
@@ -25,24 +25,39 @@ export function LeadButton({ vendorId, vendorName, prefill }: { vendorId: string
     });
   return (
     <>
-      <Button size="lg" className="h-14 w-full text-[15.5px]" onClick={() => setOpen(true)}>
-        <CalendarCheck /> Narxini so‘rash / Bo‘shligini bilish
+      <Button size="lg" className="w-full" onClick={() => setOpen(true)}>
+        Narxini so‘rash
       </Button>
-      <Sheet open={open} onClose={() => setOpen(false)} title={done ? "Zayavka yuborildi ✅" : vendorName}>
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title={done ? "Zayavka yuborildi" : vendorName}
+        footer={
+          done ? (
+            <Button size="lg" variant="secondary" className="w-full" onClick={() => setOpen(false)}>
+              Yopish
+            </Button>
+          ) : (
+            <Button size="lg" className="w-full" onClick={submit} disabled={pending}>
+              {pending && <Loader2 className="animate-spin" />} Zayavka yuborish
+            </Button>
+          )
+        }
+      >
         {done ? (
-          <div className="flex flex-col gap-4 pb-4">
-            <p className="text-[15px] text-ink-2">Zayavkangiz xizmat ko‘rsatuvchining Telegram’iga yuborildi. Tez orada siz bilan bog‘lanishadi.</p>
-            <Button size="lg" onClick={() => setOpen(false)}>Yaxshi</Button>
+          <div className="flex gap-3 pb-2">
+            <Check className="mt-0.5 size-5 shrink-0 text-ok" strokeWidth={2.5} />
+            <p className="text-[15px] leading-relaxed text-ink-2">Zayavkangiz xizmat ko‘rsatuvchining Telegram’iga yuborildi. Tez orada siz bilan bog‘lanishadi.</p>
           </div>
         ) : (
-          <div className="flex flex-col gap-3 pb-4">
-            <p className="text-[14px] text-muted">To‘y sanasi va mehmonlar soni bilan tayyor zayavka xizmat ko‘rsatuvchiga darhol yetib boradi.</p>
+          <div className="flex flex-col gap-4 pb-2">
+            <p className="text-sm leading-relaxed text-muted">To‘y sanasi va mehmonlar soni bilan tayyor zayavka xizmat ko‘rsatuvchiga darhol yetib boradi — narx va bo‘sh kunlarni o‘zi yozadi.</p>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Ismingiz">
-                <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} className="h-12 text-[16px]" />
+                <Input value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} autoComplete="name" />
               </Field>
               <Field label="Telefon">
-                <Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} inputMode="tel" placeholder="+998 90 123 45 67" className="h-12 text-[16px]" />
+                <Input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value })} inputMode="tel" autoComplete="tel" placeholder="+998 90 123 45 67" />
               </Field>
             </div>
             <div className="grid grid-cols-2 gap-3">
@@ -50,15 +65,12 @@ export function LeadButton({ vendorId, vendorName, prefill }: { vendorId: string
                 <DatePicker value={f.date} onChange={(v) => setF({ ...f, date: v })} minToday />
               </Field>
               <Field label="Mehmonlar">
-                <Input value={f.guests ?? ""} onChange={(e) => setF({ ...f, guests: Number(e.target.value.replace(/\D/g, "")) || null })} inputMode="numeric" placeholder="300" className="h-12 text-[16px]" />
+                <Input value={f.guests ?? ""} onChange={(e) => setF({ ...f, guests: Number(e.target.value.replace(/\D/g, "")) || null })} inputMode="numeric" placeholder="300" className="tnum" />
               </Field>
             </div>
             <Field label="Izoh (ixtiyoriy)">
               <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Masalan: menyu narxlari va zal sig‘imi kerak" />
             </Field>
-            <Button size="lg" className="h-14" onClick={submit} disabled={pending}>
-              {pending ? <Loader2 className="animate-spin" /> : <Send />} Zayavka yuborish
-            </Button>
           </div>
         )}
       </Sheet>

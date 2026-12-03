@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, ImagePlus, Loader2, Pause, Play, Trash2, VolumeX } from "lucide-react";
 import { toast } from "sonner";
+import { buttonClass } from "@/components/ui/button";
+import { Input, Textarea } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 import { InvitationCard } from "./card";
 import { FONTS } from "./fonts";
@@ -53,23 +55,38 @@ export const MESSAGE_PRESETS = [
   },
 ] as const;
 
+/** Selectable thumbnail or option row: brand ring when chosen, hairline otherwise. */
+const optionRing = (active: boolean) => (active ? "ring-2 ring-brand" : "ring-1 ring-line hover:ring-faint");
+
+function CheckBadge() {
+  return (
+    <span className="grid size-4 shrink-0 place-items-center rounded-full bg-brand text-white">
+      <Check className="size-3" strokeWidth={3} />
+    </span>
+  );
+}
+
 export function TemplateGrid({ data, value, onChange }: { data: CardData; value: string; onChange: (id: string) => void }) {
   return (
     <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-4">
-      {THEME_LIST.map((t) => (
-        <button
-          key={t.id}
-          type="button"
-          onClick={() => onChange(t.id)}
-          className={cn("overflow-hidden rounded-2xl text-left ring-1 transition active:scale-[0.97]", value === t.id ? "ring-[3px] ring-brand" : "ring-line")}
-        >
-          <InvitationCard data={{ ...data, photoUrl: null }} template={t.id} side="front" ratio={148 / 210} />
-          <div className="flex items-center justify-between gap-1 bg-surface px-2 py-1.5 text-[12.5px] font-bold">
-            <span className="truncate">{t.name}</span>
-            {value === t.id && <Check className="size-3.5 shrink-0 text-brand" />}
-          </div>
-        </button>
-      ))}
+      {THEME_LIST.map((t) => {
+        const on = value === t.id;
+        return (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => onChange(t.id)}
+            aria-pressed={on}
+            className={cn("overflow-hidden rounded-xl bg-surface text-left transition active:scale-[0.98]", optionRing(on))}
+          >
+            <InvitationCard data={{ ...data, photoUrl: null }} template={t.id} side="front" ratio={148 / 210} />
+            <div className="flex h-9 items-center justify-between gap-1 px-2.5 text-[13px] font-medium">
+              <span className="truncate">{t.name}</span>
+              {on && <CheckBadge />}
+            </div>
+          </button>
+        );
+      })}
     </div>
   );
 }
@@ -78,7 +95,7 @@ export function FontGrid({ theme, names, value, onChange }: { theme: Theme; name
   return (
     <div className="grid grid-cols-2 gap-2.5">
       <FontBtn active={value === "auto"} onClick={() => onChange("auto")} label="Shablonga mos" bg={theme.bg} ink={theme.ink}>
-        <span className="text-[13px] font-semibold opacity-70">avtomatik</span>
+        <span className="text-[13px] font-medium opacity-70">avtomatik</span>
       </FontBtn>
       {FONTS.map((f) => (
         <FontBtn key={f.id} active={value === f.id} onClick={() => onChange(f.id)} label={f.label} bg={theme.bg} ink={theme.ink}>
@@ -102,13 +119,14 @@ export function FontGrid({ theme, names, value, onChange }: { theme: Theme; name
 
 function FontBtn({ active, onClick, label, bg, ink, children }: { active: boolean; onClick: () => void; label: string; bg: string; ink: string; children: ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={cn("flex flex-col overflow-hidden rounded-2xl text-left ring-1 transition active:scale-[0.97]", active ? "ring-[3px] ring-brand" : "ring-line")}>
+    <button type="button" onClick={onClick} aria-pressed={active} className={cn("flex flex-col overflow-hidden rounded-xl bg-surface text-left transition active:scale-[0.98]", optionRing(active))}>
+      {/* the invitation’s own colours and typeface: this is a sample of the content, not UI chrome */}
       <span className="flex h-16 items-center justify-center px-2 text-center" style={{ background: bg, color: ink }}>
         {children}
       </span>
-      <span className="flex items-center justify-between bg-surface px-2.5 py-1.5 text-[12.5px] font-bold">
-        {label}
-        {active && <Check className="size-3.5 text-brand" />}
+      <span className="flex h-9 items-center justify-between gap-1 px-2.5 text-[13px] font-medium">
+        <span className="truncate">{label}</span>
+        {active && <CheckBadge />}
       </span>
     </button>
   );
@@ -147,10 +165,15 @@ export function PhotoPicker({ value, onChange }: { value: string | null | undefi
   }
   return (
     <div className="flex items-center gap-4">
+      {/* arch-shaped on purpose: the photo is cropped to the same arch on the invitation */}
       <button
         type="button"
         onClick={() => input.current?.click()}
-        className="relative grid h-[120px] w-24 shrink-0 place-items-center overflow-hidden rounded-t-full rounded-b-xl border-2 border-dashed border-gold/60 bg-gold-50 text-gold"
+        aria-label={value ? "Almashtirish" : "Rasm tanlash"}
+        className={cn(
+          "relative grid h-30 w-24 shrink-0 place-items-center overflow-hidden rounded-t-full rounded-b-xl border bg-line-2 text-muted transition-colors",
+          value ? "border-line" : "border-dashed border-faint hover:border-muted hover:text-ink-2",
+        )}
       >
         {busy ? (
           <Loader2 className="size-6 animate-spin" />
@@ -158,19 +181,19 @@ export function PhotoPicker({ value, onChange }: { value: string | null | undefi
           // eslint-disable-next-line @next/next/no-img-element
           <img src={value} alt="" className="absolute inset-0 size-full object-cover" />
         ) : (
-          <ImagePlus className="size-7" />
+          <ImagePlus className="size-6" />
         )}
       </button>
-      <div className="flex min-w-0 flex-col gap-2">
-        <div className="text-[15px] font-bold">Kelin-kuyov surati</div>
+      <div className="flex min-w-0 flex-col gap-1">
+        <div className="text-[15px] font-semibold">Kelin-kuyov surati</div>
         <p className="text-[13px] leading-snug text-muted">Ravoq shaklidagi ramkada chiqadi. Ixtiyoriy.</p>
-        <div className="flex gap-2">
-          <button type="button" onClick={() => input.current?.click()} className="h-10 rounded-xl bg-brand px-4 text-[14px] font-bold text-white active:scale-[0.98]">
+        <div className="mt-2 flex gap-1.5">
+          <button type="button" onClick={() => input.current?.click()} className={buttonClass("secondary", "sm", "h-10 px-4")}>
             {value ? "Almashtirish" : "Rasm tanlash"}
           </button>
           {value && (
-            <button type="button" onClick={() => onChange(null)} className="grid size-10 place-items-center rounded-xl bg-line-2 text-muted" aria-label="Rasmni olib tashlash">
-              <Trash2 className="size-4" />
+            <button type="button" onClick={() => onChange(null)} className={buttonClass("ghost", "icon", "text-muted hover:bg-rose-50 hover:text-rose")} aria-label="Rasmni olib tashlash">
+              <Trash2 />
             </button>
           )}
         </div>
@@ -203,30 +226,41 @@ export function MusicPicker({ value, onChange }: { value: string | null | undefi
   };
   return (
     <div className="flex flex-col gap-2">
-      <div className="text-[15px] font-bold">Fon musiqasi</div>
+      <div className="mb-0.5 text-[15px] font-semibold">Fon musiqasi</div>
       <button
         type="button"
         onClick={() => onChange(null)}
-        className={cn("flex h-14 items-center gap-3 rounded-2xl px-4 text-left ring-1 transition", !value ? "bg-brand-50 ring-2 ring-brand" : "bg-surface ring-line")}
+        aria-pressed={!value}
+        className={cn("flex h-14 items-center gap-3 rounded-xl bg-surface pl-2 pr-4 text-left transition", optionRing(!value))}
       >
-        <VolumeX className="size-5 text-muted" />
-        <span className="flex-1 text-[15px] font-bold">Musiqasiz</span>
-        {!value && <Check className="size-4 text-brand" />}
+        <span className="grid size-10 shrink-0 place-items-center text-muted">
+          <VolumeX className="size-5" />
+        </span>
+        <span className="flex-1 text-[15px] font-medium">Musiqasiz</span>
+        {!value && <CheckBadge />}
       </button>
-      {MUSIC_TRACKS.map((m) => (
-        <div key={m.id} className={cn("flex h-14 items-center gap-3 rounded-2xl pl-2 pr-4 ring-1 transition", value === m.id ? "bg-brand-50 ring-2 ring-brand" : "bg-surface ring-line")}>
-          <button type="button" onClick={() => toggle(m.id)} className="grid size-10 shrink-0 place-items-center rounded-xl bg-gold-50 text-gold" aria-label={playing === m.id ? "To‘xtatish" : "Eshitish"}>
-            {playing === m.id ? <Pause className="size-5" /> : <Play className="size-5" />}
-          </button>
-          <button type="button" onClick={() => onChange(m.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left">
-            <span className="min-w-0 flex-1">
-              <span className="block text-[15px] font-bold">{m.label}</span>
-              <span className="block truncate text-[12.5px] text-muted">{m.hint}</span>
-            </span>
-            {value === m.id && <Check className="size-4 shrink-0 text-brand" />}
-          </button>
-        </div>
-      ))}
+      {MUSIC_TRACKS.map((m) => {
+        const on = value === m.id;
+        return (
+          <div key={m.id} className={cn("flex h-14 items-center gap-3 rounded-xl bg-surface pl-2 pr-4 transition", optionRing(on))}>
+            <button
+              type="button"
+              onClick={() => toggle(m.id)}
+              className="grid size-10 shrink-0 place-items-center rounded-full bg-line-2 text-ink transition-colors hover:bg-line"
+              aria-label={playing === m.id ? "To‘xtatish" : "Eshitish"}
+            >
+              {playing === m.id ? <Pause className="size-4" /> : <Play className="size-4" />}
+            </button>
+            <button type="button" onClick={() => onChange(m.id)} aria-pressed={on} className="flex h-full min-w-0 flex-1 items-center gap-2 text-left">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[15px] font-medium">{m.label}</span>
+                <span className="block truncate text-[13px] text-muted">{m.hint}</span>
+              </span>
+              {on && <CheckBadge />}
+            </button>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -258,8 +292,12 @@ const HOST_MODES: { id: HostMode; label: string }[] = [
   { id: "none", label: "Yozilmasin" },
 ];
 
-const chip = (active: boolean) => cn("rounded-full px-3.5 py-2 text-[13.5px] font-semibold transition", active ? "bg-brand text-white" : "bg-surface ring-1 ring-line");
-const inputCls = "h-12 w-full rounded-xl border border-line bg-surface px-3.5 text-[16px] outline-none focus:border-brand";
+const chip = (active: boolean) =>
+  cn(
+    "min-h-10 rounded-full border px-3.5 py-2 text-left text-[13px] font-medium leading-snug transition-colors",
+    active ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink-2 hover:border-faint",
+  );
+const groupLabel = "mb-2 text-[13px] font-medium text-ink-2";
 
 export function TextPanel({
   headline,
@@ -307,40 +345,34 @@ export function TextPanel({
   return (
     <div className="flex flex-col gap-5">
       <div>
-        <div className="mb-2 text-[13.5px] font-semibold text-ink-2">Sarlavha</div>
-        <div className="flex flex-wrap gap-2">
+        <div className={groupLabel}>Sarlavha</div>
+        <div className="flex flex-wrap gap-1.5">
           {HEADLINES.map((h) => (
-            <button key={h} type="button" onClick={() => onChange({ headline: h })} className={chip(headline === h)}>
+            <button key={h} type="button" onClick={() => onChange({ headline: h })} aria-pressed={headline === h} className={chip(headline === h)}>
               {h}
             </button>
           ))}
         </div>
-        <input value={headline} onChange={(e) => onChange({ headline: e.target.value.slice(0, 120) })} spellCheck={false} className={cn(inputCls, "mt-2")} placeholder="O‘z sarlavhangiz" />
+        <Input value={headline} onChange={(e) => onChange({ headline: e.target.value.slice(0, 120) })} spellCheck={false} className="mt-2.5" placeholder="O‘z sarlavhangiz" aria-label="Sarlavha" />
       </div>
 
       <div>
-        <div className="mb-2 text-[13.5px] font-semibold text-ink-2">Taklif matni</div>
-        <div className="mb-2 flex flex-wrap gap-2">
+        <div className={groupLabel}>Taklif matni</div>
+        <div className="mb-2.5 flex flex-wrap gap-1.5">
           {MESSAGE_PRESETS.map((m) => (
-            <button key={m.id} type="button" onClick={() => onChange({ message: m.text })} className={cn(chip(message === m.text), "h-9 py-0")}>
+            <button key={m.id} type="button" onClick={() => onChange({ message: m.text })} aria-pressed={message === m.text} className={chip(message === m.text)}>
               {m.label}
             </button>
           ))}
         </div>
-        <textarea
-          value={message}
-          onChange={(e) => onChange({ message: e.target.value.slice(0, 600) })}
-          rows={4}
-          spellCheck={false}
-          className="w-full rounded-xl border border-line bg-surface px-3.5 py-3 text-[15.5px] leading-relaxed outline-none focus:border-brand"
-        />
+        <Textarea value={message} onChange={(e) => onChange({ message: e.target.value.slice(0, 600) })} rows={4} spellCheck={false} aria-label="Taklif matni" />
       </div>
 
       <div>
-        <div className="mb-2 text-[13.5px] font-semibold text-ink-2">Kimlardan</div>
-        <div className="mb-2.5 flex flex-wrap gap-2">
+        <div className={groupLabel}>Kimlardan</div>
+        <div className="mb-2.5 flex flex-wrap gap-1.5">
           {HOST_MODES.map((m) => (
-            <button key={m.id} type="button" onClick={() => pickMode(m.id)} className={chip(mode === m.id)}>
+            <button key={m.id} type="button" onClick={() => pickMode(m.id)} aria-pressed={mode === m.id} className={chip(mode === m.id)}>
               {m.label}
             </button>
           ))}
@@ -349,22 +381,20 @@ export function TextPanel({
         {mode === "families" && (
           <>
             <div className="grid grid-cols-2 gap-2">
-              <input
+              <Input
                 value={fam.a}
                 spellCheck={false}
                 placeholder="Karimovlar"
-                className={inputCls}
                 onChange={(e) => {
                   const f = { ...fam, a: e.target.value.slice(0, 40) };
                   setFam(f);
                   onChange({ hosts: familiesText(f.a, f.b) });
                 }}
               />
-              <input
+              <Input
                 value={fam.b}
                 spellCheck={false}
                 placeholder="Rahimovlar"
-                className={inputCls}
                 onChange={(e) => {
                   const f = { ...fam, b: e.target.value.slice(0, 40) };
                   setFam(f);
@@ -372,17 +402,16 @@ export function TextPanel({
                 }}
               />
             </div>
-            <div className="mt-1.5 text-[12.5px] text-muted">Kuyov va kelin oilasining familiyasi</div>
+            <div className="mt-1.5 text-[13px] leading-snug text-muted">Kuyov va kelin oilasining familiyasi</div>
             {hosts && <Preview text={hosts} />}
           </>
         )}
         {mode === "parents" && (
           <>
-            <input
+            <Input
               value={parents}
               spellCheck={false}
               placeholder="Rustam aka va Dilnoza opa Karimovlar"
-              className={inputCls}
               onChange={(e) => {
                 const v = e.target.value.slice(0, 90);
                 setParents(v);
@@ -393,9 +422,9 @@ export function TextPanel({
           </>
         )}
         {mode === "custom" && (
-          <input value={hosts ?? ""} spellCheck={false} placeholder="Hurmat bilan, …" className={inputCls} onChange={(e) => onChange({ hosts: e.target.value.slice(0, 120) })} />
+          <Input value={hosts ?? ""} spellCheck={false} placeholder="Hurmat bilan, …" onChange={(e) => onChange({ hosts: e.target.value.slice(0, 120) })} />
         )}
-        {mode === "none" && <p className="text-[13px] text-muted">Taklifnomada “kimlardan” qatori chiqmaydi.</p>}
+        {mode === "none" && <p className="text-[13px] leading-snug text-muted">Taklifnomada “kimlardan” qatori chiqmaydi.</p>}
       </div>
     </div>
   );
@@ -410,5 +439,5 @@ function familiesText(a: string, b: string) {
 }
 
 function Preview({ text }: { text: string }) {
-  return <div className="mt-2 rounded-xl bg-gold-50 px-3.5 py-2.5 text-[14px] italic text-ink-2 ring-1 ring-gold-100">{text}</div>;
+  return <div className="mt-2 rounded-xl bg-line-2 px-3.5 py-2.5 text-sm leading-snug text-ink-2">{text}</div>;
 }

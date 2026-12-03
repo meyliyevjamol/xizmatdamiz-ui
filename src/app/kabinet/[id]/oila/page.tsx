@@ -2,6 +2,7 @@ import { db } from "@/lib/db";
 import { can, requireMember } from "@/lib/access";
 import { getMembers, siteUrl } from "@/lib/queries";
 import { FamilyBoard } from "@/components/cabinet/family-board";
+import { PageTitle } from "@/components/ui/card";
 
 export const metadata = { title: "Oila va ruxsatlar" };
 
@@ -16,10 +17,7 @@ export default async function FamilyPage({ params }: PageProps<"/kabinet/[id]/oi
 
   return (
     <>
-      <div className="mb-5">
-        <h2 className="font-display text-[30px] font-semibold leading-tight tracking-tight">Oila</h2>
-        <p className="mt-1 text-[14.5px] text-muted">Yaqinlaringizni taklif qiling — to‘yni birga rejalashtiring.</p>
-      </div>
+      <PageTitle title="Oila" description="Yaqinlaringizni taklif qiling — to‘yni birga rejalashtiring." />
       <FamilyBoard
         weddingId={id}
         meId={member.userId}

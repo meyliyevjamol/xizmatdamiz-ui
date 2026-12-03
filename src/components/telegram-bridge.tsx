@@ -43,8 +43,8 @@ function setup(w: TgWebApp) {
   w.ready();
   w.expand();
   try {
-    w.setHeaderColor?.("#fbf8f3");
-    w.setBackgroundColor?.("#fbf8f3");
+    w.setHeaderColor?.("#ffffff");
+    w.setBackgroundColor?.("#f6f7f6");
     if (w.isVersionAtLeast?.("7.7")) w.disableVerticalSwipes?.();
   } catch {}
   const onClick = (e: MouseEvent) => {

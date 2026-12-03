@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import { ArrowLeft, ArrowRight, Check, Loader2, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2 } from "lucide-react";
 import { createWedding, type FormState } from "@/app/actions/wedding";
 import { cn } from "@/lib/utils";
 import { JOURNEY } from "@/lib/journey";
@@ -49,18 +49,18 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
       {/* progress */}
       <div className="flex items-center gap-3">
         {step > 0 ? (
-          <button type="button" onClick={() => setStep(step - 1)} className="grid size-10 shrink-0 place-items-center rounded-full bg-line-2 text-ink-2" aria-label="Orqaga">
+          <button type="button" onClick={() => setStep(step - 1)} className="-ml-2 grid size-10 shrink-0 place-items-center rounded-full text-ink-2 transition-colors hover:bg-line-2" aria-label="Orqaga">
             <ArrowLeft className="size-5" />
           </button>
         ) : (
-          <span className="size-10 shrink-0" />
+          <span className="-ml-2 size-10 shrink-0" />
         )}
-        <div className="flex flex-1 gap-1.5">
-          {Array.from({ length: STEPS }).map((_, i) => (
-            <span key={i} className={cn("h-1.5 flex-1 rounded-full transition", i <= step ? "bg-brand" : "bg-line")} />
-          ))}
+        <div className="h-1 flex-1 overflow-hidden rounded-full bg-line" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS} aria-valuenow={step + 1}>
+          <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${((step + 1) / STEPS) * 100}%` }} />
         </div>
-        <span className="w-10 shrink-0 text-right text-[13px] font-bold text-muted tnum">{step + 1}/{STEPS}</span>
+        <span className="w-10 shrink-0 text-right text-[13px] font-medium text-muted tnum">
+          {step + 1}/{STEPS}
+        </span>
       </div>
 
       <div key={step} className="mt-8 flex flex-1 flex-col animate-fade-up">
@@ -81,23 +81,24 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
           <>
             <Q title="Hozir qaysi bosqichdasiz?" sub="Shunga qarab keyingi ishlaringizni ko‘rsatamiz." />
             <div className="flex flex-col gap-2.5">
-              {JOURNEY.map((s, i) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  onClick={() => pick({ stage: s.id })}
-                  className={cn(
-                    "flex items-center gap-3.5 rounded-2xl border-2 p-3.5 text-left transition active:scale-[0.99]",
-                    a.stage === s.id ? "border-brand bg-brand-50" : "border-line bg-surface",
-                  )}
-                >
-                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-paper text-[22px]">{s.emoji}</span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-[15.5px] font-bold leading-snug">{s.question}</span>
-                    <span className="block text-[13px] text-muted">{i + 1}-bosqich · {s.hint}</span>
-                  </span>
-                </button>
-              ))}
+              {JOURNEY.map((s, i) => {
+                const on = a.stage === s.id;
+                return (
+                  <button
+                    key={s.id}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => pick({ stage: s.id })}
+                    className={cn("flex items-center gap-3.5 rounded-2xl border p-4 text-left transition-colors", on ? "border-brand bg-brand-50" : "border-line bg-surface hover:border-faint")}
+                  >
+                    <span className={cn("grid size-8 shrink-0 place-items-center rounded-full text-sm font-semibold tnum", on ? "bg-brand text-white" : "bg-line-2 text-ink-2")}>{i + 1}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-semibold leading-snug">{s.question}</span>
+                      <span className="mt-0.5 block text-[13px] text-muted">{s.hint}</span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
           </>
         )}
@@ -120,7 +121,36 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
         {step === 3 && (
           <>
             <Q title="To‘y qayerda bo‘ladi?" sub="Shu hududdagi xizmatlarni tavsiya qilamiz." />
-{!a.region ? (              <div className="grid grid-cols-2 gap-2">                {REGIONS.map((r) => (                  <Opt key={r} active={false} onClick={() => setA((x) => ({ ...x, region: r, district: "" }))} small>                    {r}                  </Opt>                ))}              </div>            ) : (              <>                <button type="button" onClick={() => setA((x) => ({ ...x, region: "", district: "" }))} className="mb-3 flex items-center gap-1.5 self-start rounded-full bg-brand-50 px-3.5 py-2 text-[14px] font-bold text-brand">                  <Check className="size-4" /> {a.region} · o‘zgartirish                </button>                <div className="mb-2 text-[14px] font-semibold text-muted">Tuman yoki shahar:</div>                <div className="grid grid-cols-2 gap-2">                  {districtsOf(a.region).map((d) => (                    <Opt key={d} active={a.district === d} onClick={() => pick({ district: d })} small>                      {d}                    </Opt>                  ))}                </div>                <button type="button" onClick={next} className="mt-3 py-2 text-center text-[14px] font-semibold text-muted">Tumanni keyin tanlayman →</button>              </>            )}
+            {!a.region ? (
+              <div className="grid grid-cols-2 gap-2">
+                {REGIONS.map((r) => (
+                  <Opt key={r} active={false} onClick={() => setA((x) => ({ ...x, region: r, district: "" }))} small>
+                    {r}
+                  </Opt>
+                ))}
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => setA((x) => ({ ...x, region: "", district: "" }))}
+                  className="mb-4 flex h-10 items-center gap-2 self-start rounded-full border border-brand bg-brand-50 px-4 text-sm font-medium text-brand"
+                >
+                  <Check className="size-4" /> {a.region} · o‘zgartirish
+                </button>
+                <div className="mb-2 text-[13px] font-medium text-ink-2">Tuman yoki shahar</div>
+                <div className="grid grid-cols-2 gap-2">
+                  {districtsOf(a.region).map((d) => (
+                    <Opt key={d} active={a.district === d} onClick={() => pick({ district: d })} small>
+                      {d}
+                    </Opt>
+                  ))}
+                </div>
+                <Button type="button" variant="ghost" className="mt-3" onClick={next}>
+                  Tumanni keyin tanlayman <ArrowRight />
+                </Button>
+              </>
+            )}
           </>
         )}
 
@@ -130,7 +160,7 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
             <div className="grid grid-cols-3 gap-2.5">
               {GUESTS.map((g) => (
                 <Opt key={g} active={a.guests === g} onClick={() => pick({ guests: g })}>
-                  <span className="text-[20px] font-extrabold tnum">{g === 1000 ? "1000+" : g}</span>
+                  <span className="text-lg font-semibold tnum">{g === 1000 ? "1000+" : g}</span>
                 </Opt>
               ))}
             </div>
@@ -141,21 +171,24 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
           <>
             <Q title="Kelin va kuyovning ismlari" sub="Taklifnoma va reja shu ismlar bilan tayyorlanadi." />
             <div className="flex flex-col gap-3">
-              <Input name="groomName" value={a.groom} onChange={(e) => setA({ ...a, groom: e.target.value })} placeholder="Kuyovning ismi" className="h-14 text-[17px]" required />
-              <Input name="brideName" value={a.bride} onChange={(e) => setA({ ...a, bride: e.target.value })} placeholder="Kelinning ismi" className="h-14 text-[17px]" required />
+              <Input name="groomName" value={a.groom} onChange={(e) => setA({ ...a, groom: e.target.value })} placeholder="Kuyovning ismi" aria-label="Kuyovning ismi" className="h-12" required />
+              <Input name="brideName" value={a.bride} onChange={(e) => setA({ ...a, bride: e.target.value })} placeholder="Kelinning ismi" aria-label="Kelinning ismi" className="h-12" required />
             </div>
-            {state?.error && <p className="mt-3 text-[14px] font-semibold text-rose">{state.error}</p>}
-            <div className="mt-6 rounded-2xl bg-paper p-4 text-[14px] text-ink-2 ring-1 ring-line">
-              <div className="mb-2 font-bold">Sizning javoblaringiz</div>
+            {state?.error && (
+              <p role="alert" className="mt-3 text-sm font-medium text-rose">
+                {state.error}
+              </p>
+            )}
+            <dl className="mt-6 rounded-2xl border border-line bg-surface px-4 py-3 text-sm">
               <Summary label="Siz" value={who?.label} />
               <Summary label="Bosqich" value={JOURNEY.find((s) => s.id === a.stage)?.title} />
               <Summary label="Sana" value={a.noDate || !a.date ? "Hali aniq emas" : a.date.split("-").reverse().join(".")} />
               <Summary label="Hudud" value={placeLabel(a.region, a.district) || "—"} />
               <Summary label="Mehmonlar" value={a.guests ? `${a.guests} kishi` : "—"} />
-            </div>
+            </dl>
             <div className="mt-auto pt-6">
               <Button type="submit" size="lg" className="w-full" disabled={pending || a.groom.trim().length < 2 || a.bride.trim().length < 2 || !a.who}>
-                {pending ? <Loader2 className="animate-spin" /> : <Sparkles />} Rejamni tuzish
+                {pending && <Loader2 className="animate-spin" />} Rejamni tuzish
               </Button>
             </div>
           </>
@@ -168,8 +201,8 @@ export function OnboardingWizard({ firstName }: { firstName: string }) {
 function Q({ title, sub }: { title: string; sub: string }) {
   return (
     <div className="mb-6">
-      <h1 className="font-display text-[32px] font-semibold leading-[1.1] tracking-tight">{title}</h1>
-      <p className="mt-2 text-[15.5px] text-muted">{sub}</p>
+      <h1 className="text-2xl font-bold leading-tight tracking-tight sm:text-3xl">{title}</h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-muted">{sub}</p>
     </div>
   );
 }
@@ -178,24 +211,24 @@ function Opt({ active, onClick, children, tone = "brand", small }: { active: boo
   return (
     <button
       type="button"
+      aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "relative flex items-center justify-center rounded-2xl border-2 px-3 text-center font-bold leading-tight transition active:scale-[0.98]",
-        small ? "min-h-14 text-[14px]" : "min-h-16 text-[15.5px]",
-        active ? (tone === "rose" ? "border-rose bg-rose-50 text-rose" : "border-brand bg-brand-50 text-brand") : "border-line bg-surface text-ink",
+        "flex items-center justify-center rounded-xl border px-3 text-center font-medium leading-tight transition-colors",
+        small ? "min-h-12 text-sm" : "min-h-14 text-[15px]",
+        active ? (tone === "rose" ? "border-rose bg-rose-50 text-rose" : "border-brand bg-brand-50 text-brand") : "border-line bg-surface text-ink hover:border-faint",
       )}
     >
       {children}
-      {active && <Check className="absolute right-2 top-2 size-4" />}
     </button>
   );
 }
 
 function Summary({ label, value }: { label: string; value?: string }) {
   return (
-    <div className="flex justify-between gap-3 py-0.5">
-      <span className="text-muted">{label}</span>
-      <span className="text-right font-semibold">{value ?? "—"}</span>
+    <div className="flex justify-between gap-3 py-1.5">
+      <dt className="text-muted">{label}</dt>
+      <dd className="text-right font-medium">{value ?? "—"}</dd>
     </div>
   );
 }

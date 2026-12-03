@@ -1,12 +1,13 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
-import { Check, Copy, Eye, Loader2, Plus, Send, Trash2, UserPlus } from "lucide-react";
+import { Copy, Loader2, Plus, Send, Trash2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { addGuests, deleteGuest, markGuestSent } from "@/app/actions/guests";
 import { Sheet } from "@/components/ui/sheet";
-import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/field";
+import { Button, buttonClass } from "@/components/ui/button";
+import { Badge, Card, Empty, type Tone } from "@/components/ui/card";
+import { Segmented, Textarea } from "@/components/ui/field";
 import { cn } from "@/lib/utils";
 
 export type GuestRow = {
@@ -21,6 +22,13 @@ export type GuestRow = {
 };
 
 type Filter = "all" | "unsent" | "opened" | "answered";
+
+/** `side` is null for “Umumiy”; the segmented control needs a string id for it. */
+const SIDES = [
+  { id: "", label: "Umumiy" },
+  { id: "kuyov", label: "Kuyov tomoni" },
+  { id: "kelin", label: "Kelin tomoni" },
+] as const;
 
 export function GuestList({
   weddingId,
@@ -47,12 +55,12 @@ export function GuestList({
   const [pending, start] = useTransition();
 
   const link = (g: GuestRow) => `${url}?g=${g.code}`;
-  const message = (g: GuestRow) => `Hurmatli ${g.name}! ${names} nikoh to‘yiga sizni taklif etamiz 💍\n`;
-  const status = (g: GuestRow) =>
-    g.rsvp ? (g.rsvp.attending ? { label: `Keladi · ${g.rsvp.people}`, cls: "bg-ok-50 text-ok" } : { label: "Kelolmaydi", cls: "bg-rose-50 text-rose" })
-    : g.openedAt ? { label: "Ochdi", cls: "bg-brand-50 text-brand" }
-    : g.sentAt ? { label: "Yuborildi", cls: "bg-gold-50 text-gold-600" }
-    : { label: "Yuborilmagan", cls: "bg-line-2 text-muted" };
+  const message = (g: GuestRow) => `Hurmatli ${g.name}! ${names} nikoh to‘yiga sizni taklif etamiz\n`;
+  const status = (g: GuestRow): { label: string; tone: Tone } =>
+    g.rsvp ? (g.rsvp.attending ? { label: `Keladi · ${g.rsvp.people}`, tone: "ok" } : { label: "Kelolmaydi", tone: "rose" })
+    : g.openedAt ? { label: "Ochdi", tone: "brand" }
+    : g.sentAt ? { label: "Yuborildi", tone: "warn" }
+    : { label: "Yuborilmagan", tone: "neutral" };
 
   const shown = useMemo(
     () =>
@@ -85,135 +93,147 @@ export function GuestList({
 
   return (
     <section className="flex flex-col gap-4">
-      <div className="grid grid-cols-3 gap-2.5">
-        <Mini label="Taklifnoma ochildi" value={views} icon={Eye} />
-        <Mini label="Shaxsiy havolani ochdi" value={`${opened}/${guests.length}`} icon={Check} />
-        <Mini label="Javob berdi" value={answered} icon={UserPlus} />
-      </div>
+      <Card className="grid grid-cols-3 divide-x divide-line-2">
+        <Mini label="Taklifnoma ochildi" value={views} />
+        <Mini label="Shaxsiy havolani ochdi" value={`${opened}/${guests.length}`} />
+        <Mini label="Javob berdi" value={answered} />
+      </Card>
 
-      <div className="rounded-3xl border border-line bg-surface">
-        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3.5">
-          <div>
-            <div className="text-[16px] font-bold">Taklif ro‘yxati</div>
-            <div className="text-[12.5px] text-muted">Har bir mehmonga ismi bilan alohida havola</div>
+      <Card>
+        <div className="flex items-start justify-between gap-3 px-4 pt-4 sm:px-6 sm:pt-5">
+          <div className="min-w-0">
+            <h2 className="text-base font-semibold tracking-tight">Taklif ro‘yxati</h2>
+            <p className="mt-0.5 text-[13px] leading-snug text-muted">Har bir mehmonga ismi bilan alohida havola</p>
           </div>
-          {canEdit && (
-            <Button size="sm" onClick={() => setOpen(true)}>
+          {/* with an empty list the same action sits in the empty state below */}
+          {canEdit && guests.length > 0 && (
+            <Button size="sm" className="h-10 shrink-0" onClick={() => setOpen(true)}>
               <Plus /> Qo‘shish
             </Button>
           )}
         </div>
 
         {!published && (
-          <div className="mx-4 mt-3 rounded-xl bg-gold-50 px-3 py-2 text-[13px] text-ink-2 ring-1 ring-gold-100">Havolalar ishlashi uchun avval taklifnomani e’lon qiling.</div>
-        )}
-
-        {guests.length > 0 && (
-          <div className="flex gap-1.5 overflow-x-auto px-4 pt-3 [scrollbar-width:none]">
-            {(
-              [
-                ["all", `Hammasi · ${guests.length}`],
-                ["unsent", "Yuborilmagan"],
-                ["opened", "Ochganlar"],
-                ["answered", "Javob berganlar"],
-              ] as const
-            ).map(([id, label]) => (
-              <button key={id} onClick={() => setFilter(id)} className={cn("h-9 shrink-0 rounded-full px-3.5 text-[13px] font-bold", filter === id ? "bg-ink text-white" : "bg-line-2 text-ink-2")}>
-                {label}
-              </button>
-            ))}
+          <div role="note" className="mx-4 mt-3 rounded-xl bg-warn-50 px-3.5 py-2.5 text-sm font-medium leading-snug text-warn sm:mx-6">
+            Havolalar ishlashi uchun avval taklifnomani e’lon qiling.
           </div>
         )}
 
         {guests.length === 0 ? (
-          <div className="flex flex-col items-center gap-3 px-6 py-10 text-center">
-            <div className="text-[15px] font-bold">Hali mehmon qo‘shilmagan</div>
-            <p className="max-w-sm text-[13.5px] text-muted">Ro‘yxatni nusxalab qo‘ying — har bir mehmon taklifnomani ochganda “Hurmatli Alisher aka va oilasi!” degan yozuvni ko‘radi.</p>
+          <Empty title="Hali mehmon qo‘shilmagan" className="border-0 px-4 pb-8 pt-7">
+            <p>Ro‘yxatni nusxalab qo‘ying — har bir mehmon taklifnomani ochganda “Hurmatli Alisher aka va oilasi!” degan yozuvni ko‘radi.</p>
             {canEdit && (
-              <Button onClick={() => setOpen(true)}>
+              <Button className="mt-5" onClick={() => setOpen(true)}>
                 <UserPlus /> Mehmonlarni qo‘shish
               </Button>
             )}
-          </div>
+          </Empty>
         ) : (
-          <ul className="divide-y divide-line">
-            {shown.map((g) => {
-              const st = status(g);
-              return (
-                <li key={g.id} className="flex items-center gap-2 px-4 py-3">
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-[15px] font-semibold">{g.name}</div>
-                    <span className={cn("mt-0.5 inline-block rounded-full px-2 py-0.5 text-[11.5px] font-bold", st.cls)}>{st.label}</span>
-                  </div>
-                  <a
-                    href={`https://t.me/share/url?url=${encodeURIComponent(link(g))}&text=${encodeURIComponent(message(g))}`}
-                    target="_blank"
-                    onClick={() => markSent(g)}
-                    className="flex h-10 items-center gap-1.5 rounded-xl bg-[#2aabee] px-3 text-[13px] font-bold text-white active:scale-[0.97]"
-                  >
-                    <Send className="size-4" /> Yuborish
-                  </a>
-                  <button
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(`${message(g)}${link(g)}`);
-                      markSent(g);
-                      toast.success("Havola nusxalandi");
-                    }}
-                    className="grid size-10 place-items-center rounded-xl bg-line-2 text-ink-2"
-                    aria-label="Nusxalash"
-                  >
-                    <Copy className="size-4" />
-                  </button>
-                  {canEdit && (
-                    <button
-                      onClick={() => {
-                        if (!confirm(`${g.name} ro‘yxatdan o‘chirilsinmi?`)) return;
-                        setGuests((xs) => xs.filter((x) => x.id !== g.id));
-                        void deleteGuest(weddingId, g.id);
-                      }}
-                      className="grid size-10 place-items-center rounded-xl text-faint hover:text-rose"
-                      aria-label="O‘chirish"
-                    >
-                      <Trash2 className="size-4" />
-                    </button>
+          <>
+            <div className="no-scrollbar mt-4 flex gap-1.5 overflow-x-auto px-4 sm:flex-wrap sm:px-6">
+              {(
+                [
+                  ["all", `Hammasi · ${guests.length}`],
+                  ["unsent", "Yuborilmagan"],
+                  ["opened", "Ochganlar"],
+                  ["answered", "Javob berganlar"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setFilter(id)}
+                  aria-pressed={filter === id}
+                  className={cn(
+                    "h-10 shrink-0 rounded-full border px-3.5 text-[13px] font-medium tnum transition-colors",
+                    filter === id ? "border-ink bg-ink text-white" : "border-line bg-surface text-ink-2 hover:border-faint",
                   )}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
 
-      <Sheet open={open} onClose={() => setOpen(false)} title="Mehmonlarni qo‘shish">
-        <div className="flex flex-col gap-3 pb-4">
-          <p className="text-[14px] text-ink-2">Har bir qatorga bitta mehmon. Ro‘yxatni telefon yozuvlaridan yoki Excel’dan nusxalab qo‘yishingiz mumkin.</p>
-          <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} placeholder={"Alisher aka va oilasi\nDilnoza opa\nKarimovlar oilasi"} className="text-[15px]" />
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-line-2 p-1">
-            {[
-              [null, "Umumiy"],
-              ["kuyov", "Kuyov tomoni"],
-              ["kelin", "Kelin tomoni"],
-            ].map(([id, label]) => (
-              <button key={label} type="button" onClick={() => setSide(id)} className={cn("h-10 rounded-lg text-[13px] font-bold", side === id ? "bg-surface text-brand shadow-soft" : "text-muted")}>
-                {label}
-              </button>
-            ))}
-          </div>
-          <Button size="lg" onClick={add} disabled={pending || text.trim().length < 2}>
+            <ul className="mt-3 divide-y divide-line-2 border-t border-line-2">
+              {shown.map((g) => {
+                const st = status(g);
+                return (
+                  // phones: name and status on the first line, actions on the second; one line from `sm` up
+                  <li key={g.id} className="flex flex-wrap items-center gap-x-1 gap-y-2 px-4 py-3 sm:flex-nowrap sm:px-6">
+                    <div className="flex min-w-0 basis-full items-center gap-2 sm:flex-1 sm:basis-0">
+                      <span className="truncate text-[15px] font-medium">{g.name}</span>
+                      <Badge tone={st.tone} className="shrink-0 tnum">{st.label}</Badge>
+                    </div>
+                    <a
+                      href={`https://t.me/share/url?url=${encodeURIComponent(link(g))}&text=${encodeURIComponent(message(g))}`}
+                      target="_blank"
+                      onClick={() => markSent(g)}
+                      className={buttonClass("soft", "sm", "h-10")}
+                    >
+                      <Send className="text-[#229ed9]" /> Yuborish
+                    </a>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await navigator.clipboard.writeText(`${message(g)}${link(g)}`);
+                        markSent(g);
+                        toast.success("Havola nusxalandi");
+                      }}
+                      className={buttonClass("ghost", "icon")}
+                      aria-label="Nusxalash"
+                      title="Nusxalash"
+                    >
+                      <Copy />
+                    </button>
+                    {canEdit && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!confirm(`${g.name} ro‘yxatdan o‘chirilsinmi?`)) return;
+                          setGuests((xs) => xs.filter((x) => x.id !== g.id));
+                          void deleteGuest(weddingId, g.id);
+                        }}
+                        className={buttonClass("ghost", "icon", "ml-auto text-faint hover:bg-rose-50 hover:text-rose sm:ml-0")}
+                        aria-label="O‘chirish"
+                        title="O‘chirish"
+                      >
+                        <Trash2 />
+                      </button>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            {shown.length === 0 && <p className="px-4 py-8 text-center text-sm text-muted">Hech narsa topilmadi</p>}
+          </>
+        )}
+      </Card>
+
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Mehmonlarni qo‘shish"
+        footer={
+          <Button size="lg" className="w-full" onClick={add} disabled={pending || text.trim().length < 2}>
             {pending ? <Loader2 className="animate-spin" /> : <UserPlus />} Qo‘shish
           </Button>
+        }
+      >
+        <div className="flex flex-col gap-4 pb-1">
+          <p className="text-sm leading-relaxed text-muted">Har bir qatorga bitta mehmon. Ro‘yxatni telefon yozuvlaridan yoki Excel’dan nusxalab qo‘yishingiz mumkin.</p>
+          <Textarea value={text} onChange={(e) => setText(e.target.value)} rows={8} placeholder={"Alisher aka va oilasi\nDilnoza opa\nKarimovlar oilasi"} />
+          <Segmented label="Tomon" value={side ?? ""} onChange={(id) => setSide(id || null)} options={SIDES} />
         </div>
       </Sheet>
     </section>
   );
 }
 
-function Mini({ label, value, icon: Icon }: { label: string; value: number | string; icon: typeof Eye }) {
+function Mini({ label, value }: { label: string; value: number | string }) {
   return (
-    <div className="rounded-2xl border border-line bg-surface p-3">
-      <Icon className="size-4 text-gold" />
-      <div className="mt-1.5 text-[20px] font-extrabold leading-none tnum">{value}</div>
-      <div className="mt-1 text-[11.5px] leading-tight text-muted">{label}</div>
+    <div className="px-3 py-3.5 sm:px-6 sm:py-4">
+      <div className="text-xl font-bold tracking-tight tnum">{value}</div>
+      <div className="mt-0.5 text-xs leading-snug text-muted">{label}</div>
     </div>
   );
 }

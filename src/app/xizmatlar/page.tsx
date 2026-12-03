@@ -1,9 +1,12 @@
 import { Suspense } from "react";
 import { categoryCounts, listVendors, parseFilters } from "@/lib/vendors";
+import { BOT_USERNAME } from "@/lib/telegram";
 import { SiteHeader } from "@/components/site-header";
+import { SiteFooter } from "@/components/site-footer";
 import { FilterBar } from "@/components/services/filter-bar";
 import { VendorCard } from "@/components/services/vendor-card";
 import { VendorJoinCard } from "@/components/services/vendor-join";
+import { Reveal } from "@/components/ui/motion";
 
 export const metadata = {
   title: "To‘y xizmatlari — to‘yxonalar, karnay-surnay, dekor, foto",
@@ -16,36 +19,31 @@ export default async function ServicesPage({ searchParams }: PageProps<"/xizmatl
   const [vendors, counts] = await Promise.all([listVendors(f), categoryCounts(f)]);
 
   return (
-    <>
+    <div className="flex min-h-dvh flex-col bg-surface">
       <SiteHeader />
-      <main className="pb-20">
-        <section className="relative overflow-hidden border-b border-line">
-          <div className="bg-grain pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black,transparent)]" />
-          <div className="pointer-events-none absolute -right-32 -top-32 size-[420px] rounded-full bg-gold-100/70 blur-[100px]" />
-          <div className="container-page relative py-10 sm:py-14">
-            <div className="text-xs font-bold uppercase tracking-[0.14em] text-gold">Xizmatlar katalogi</div>
-            <h1 className="mt-2 font-display text-[42px] font-semibold leading-[1] tracking-tight sm:text-[56px]">
-              To‘yingiz uchun <span className="italic text-gold">eng yaxshilari</span>
-            </h1>
-            <p className="mt-3 max-w-xl text-[15px] text-muted">
-              Sana va mehmonlar sonini kiriting — faqat o‘sha kuni bo‘sh va sig‘adigan xizmatlar chiqadi. Yoqqanini bir bosishda to‘y byudjetingizga qo‘shing.
-            </p>
-          </div>
-        </section>
-        <div className="container-page mt-6">
+      <main className="container-page flex-1 pb-16 pt-8 lg:pb-24 lg:pt-14">
+        <h1 className="animate-rise text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">To‘y xizmatlari</h1>
+        <p className="mt-3 max-w-xl animate-rise text-base leading-relaxed text-muted [animation-delay:90ms] sm:text-lg">Sana va mehmonlar sonini kiriting — o‘sha kuni bo‘sh va sig‘adigan xizmatlar chiqadi. Yoqqanini to‘y byudjetingizga qo‘shing.</p>
+
+        <div className="mt-8 lg:mt-10">
           <Suspense>
             <FilterBar total={vendors.length} counts={counts} />
           </Suspense>
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {vendors.map((v) => (
-              <VendorCard key={v.id} v={v} />
+        </div>
+        {vendors.length > 0 && (
+          <div className="mt-6 grid grid-cols-1 gap-x-5 gap-y-8 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {vendors.map((v, i) => (
+              <Reveal key={v.id} delay={(i % 4) * 70}>
+                <VendorCard v={v} />
+              </Reveal>
             ))}
           </div>
-          <div className="mt-6">
-            <VendorJoinCard empty={!vendors.length} />
-          </div>
+        )}
+        <div className="mt-10">
+          <VendorJoinCard empty={!vendors.length} />
         </div>
       </main>
-    </>
+      <SiteFooter botUsername={BOT_USERNAME} />
+    </div>
   );
 }
