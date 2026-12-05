@@ -99,6 +99,8 @@ const SAMPLE: CardData = {
   events: [{ kind: "bazm", title: "To‘y bazmi", date: "2027-06-12T00:00:00.000Z", time: "18:00", placeName: "“Navro‘z” to‘yxonasi", address: null, lat: null, lng: null }],
 };
 
+const DONE_FRESH_MS = 2 * 60 * 60 * 1000;
+
 export function InviteWizard({ loggedIn, botUsername }: { loggedIn: boolean; botUsername: string }) {
   const router = useRouter();
   const [d, setD] = useState<Draft>(EMPTY);
@@ -111,18 +113,24 @@ export function InviteWizard({ loggedIn, botUsername }: { loggedIn: boolean; bot
   const latest = useRef(d);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const loaded = useRef(false);
+  /** when the invitation was handed to the bot — the "done" screen only comes back for a while after that */
+  const doneAt = useRef<number | null>(null);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) {
-        const s = JSON.parse(raw) as { d?: Partial<Draft>; phase?: Phase; step?: number };
+        const s = JSON.parse(raw) as { d?: Partial<Draft>; phase?: Phase; step?: number; at?: number };
         const saved = { ...s.d };
         // an earlier version auto-filled these when "Uyda" was picked — drop them so the example shows instead
         if (saved.venueName === "Kuyovning uyi" || saved.venueName === "Kelinning uyi") saved.venueName = "";
         // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time restore from storage
         setD((x) => ({ ...x, ...saved }));
-        if (s.phase === "done") setPhase("done");
+        // a finished invitation from long ago should not hide the home page
+        if (s.phase === "done" && typeof s.at === "number" && Date.now() - s.at < DONE_FRESH_MS) {
+          doneAt.current = s.at;
+          setPhase("done");
+        }
         if (typeof s.step === "number") setStep(s.step);
       }
     } catch {}
@@ -132,7 +140,9 @@ export function InviteWizard({ loggedIn, botUsername }: { loggedIn: boolean; bot
     latest.current = d;
     if (!loaded.current) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify({ d, phase: phase === "steps" ? "intro" : phase, step }));
+      if (phase !== "done") doneAt.current = null;
+      else doneAt.current ??= Date.now();
+      localStorage.setItem(KEY, JSON.stringify({ d, phase: phase === "steps" ? "intro" : phase, step, at: doneAt.current ?? undefined }));
     } catch {}
   }, [d, phase, step]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
@@ -207,7 +217,7 @@ export function InviteWizard({ loggedIn, botUsername }: { loggedIn: boolean; bot
       const j = await save(true);
       // remember “done” before the browser leaves for Telegram, so coming back shows the next steps
       try {
-        localStorage.setItem(KEY, JSON.stringify({ d: { ...latest.current, code: j.code ?? latest.current.code }, phase: "done", step: 5 }));
+        localStorage.setItem(KEY, JSON.stringify({ d: { ...latest.current, code: j.code ?? latest.current.code }, phase: "done", step: 5, at: Date.now() }));
       } catch {}
       const next = await deliverDraft(j.code, j.bot);
       setPhase("done");
