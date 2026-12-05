@@ -65,9 +65,9 @@ export function QuickCalculator({ loggedIn, botUsername }: { loggedIn: boolean; 
         <h1 className="animate-rise text-3xl font-bold tracking-tight sm:text-4xl lg:text-5xl">To‘yingiz qanchaga tushadi?</h1>
         <p className="mt-3 max-w-lg animate-rise text-base leading-relaxed text-muted [animation-delay:90ms] sm:text-lg">Uchta savolga javob bering — taxminiy summa darhol chiqadi.</p>
 
-        <div className="mt-8 grid animate-rise items-start gap-6 [animation-delay:180ms] lg:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-12">
+        <div className="mt-8 grid animate-rise grid-cols-1 items-start gap-6 [animation-delay:180ms] lg:mt-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-12">
           {/* questions */}
-          <section className="flex flex-col gap-8">
+          <section className="flex min-w-0 flex-col gap-8">
             <Field label="Hudud">
               <Select value={region} onChange={(e) => setRegion(e.target.value)} className="h-12">
                 {REGIONS.map((r) => (

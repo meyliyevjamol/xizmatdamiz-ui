@@ -421,11 +421,12 @@ export function InviteWizard({ loggedIn, botUsername }: { loggedIn: boolean; bot
                 {!last ? (
                   <div className="flex gap-2">
                     {step === 4 && (
-                      <Button variant="ghost" size="xl" onClick={() => setStep(5)} className="px-5">
-                        O‘tkazib yuborish
+                      <Button variant="ghost" size="xl" onClick={() => setStep(5)} className="shrink-0 px-4 sm:px-5">
+                        <span className="sm:hidden">O‘tkazish</span>
+                        <span className="hidden sm:inline">O‘tkazib yuborish</span>
                       </Button>
                     )}
-                    <Button size="xl" disabled={!canNext} onClick={() => setStep(step + 1)} className="flex-1 lg:flex-none lg:px-10">
+                    <Button size="xl" disabled={!canNext} onClick={() => setStep(step + 1)} className="min-w-0 flex-1 lg:flex-none lg:px-10">
                       Davom etish <ArrowRight />
                     </Button>
                   </div>
